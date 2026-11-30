@@ -1,0 +1,88 @@
+[project]
+site_name = "AI Studio Level Builder Guide"
+site_url = "https://julianjacksoncodeai.github.io/AIStudio-levelbuilder-guide/"
+site_description = "How to build AI Studio decision tree levels and datasets in Code.org Level Builder."
+edit_uri = "edit/main/docs/"
+repo_url = "https://github.com/JulianJacksonCODEAI/AIStudio-levelbuilder-guide"
+repo_name = "AIStudio-levelbuilder-guide"
+# Change the ?v= date whenever extra.css, tools.css or a script changes, so browsers fetch the new copy.
+extra_css = ["stylesheets/extra.css?v=2026-11-30.3", "stylesheets/tools.css?v=2026-11-30.3"]
+extra_javascript = ["javascripts/ailab-tree.js?v=2026-11-30.3", "javascripts/ailab-tools.js?v=2026-11-30.3"]
+nav = [
+  { "Home" = "index.md" },
+  { "How-to" = [
+    { "Make a level" = "make-a-level.md" },
+    { "Level settings" = "level-settings.md" },
+    { "Test records" = "test-records.md" },
+    { "Instructions" = "instructions.md" },
+    { "Datasets" = "datasets.md" },
+    { "Test your level" = "test-your-level.md" },
+  ] },
+  { "Tools" = [
+    { "Settings builder" = "tools/settings-builder.md" },
+    { "Test-record calculator" = "tools/test-record-calculator.md" },
+    { "Tree preview" = "tools/tree-preview.md" },
+    { "Dataset JSON maker" = "tools/dataset-json-maker.md" },
+  ] },
+  { "Reference" = [
+    { "How the tree is built" = "reference/how-the-tree-is-built.md" },
+    { "Student screens" = "reference/student-screens.md" },
+    { "Console recipes" = "reference/console-recipes.md" },
+    { "Limits and changes" = "reference/limits-and-changes.md" },
+  ] },
+]
+
+[project.theme]
+language = "en"
+logo = "images/brand/codeai-logo-white.png"
+features = [
+  "content.action.edit",
+  "content.code.copy",
+  "content.code.select",
+  "content.tooltips",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+  "toc.follow",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"
+
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+def_list = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.details = {}
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.keys = {}
+pymdownx.superfences = {}
+pymdownx.tabbed.alternate_style = true

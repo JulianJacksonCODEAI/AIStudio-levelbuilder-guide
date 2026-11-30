@@ -1,0 +1,303 @@
+/* AI Studio tools: forms, results, copy buttons, record strip and tree */
+
+.aist-tool {
+  margin: 1.5em 0;
+}
+.aist-noscript {
+  color: var(--md-default-fg-color--light);
+}
+.aist-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Form */
+.md-typeset .aist-form fieldset {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.4rem;
+  padding: 0.4rem 1rem 0.8rem;
+  margin: 0 0 1rem;
+  min-inline-size: 0;
+}
+.md-typeset .aist-form legend {
+  font-weight: 700;
+  padding: 0 0.3rem;
+}
+.aist-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0.6rem 0;
+  min-inline-size: 0;
+}
+.aist-field > label {
+  font-weight: 700;
+}
+.md-typeset .aist-hint,
+.aist-hint-inline {
+  font-size: 0.7rem;
+  color: var(--md-default-fg-color--light);
+  margin: 0;
+}
+.md-typeset .aist-check-hint {
+  margin: -0.2rem 0 0.4rem 1.6rem;
+}
+.aist-check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  margin: 0.4rem 0;
+}
+.aist-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.2rem;
+  align-items: flex-end;
+}
+.aist-row > .aist-field {
+  flex: 1 1 10rem;
+}
+/* Inactive controls stay readable: dim them less, and say why in the hint text */
+.is-off > :not(.aist-hint) {
+  opacity: 0.7;
+}
+.aist-tool ::placeholder {
+  color: #5F6368;
+  opacity: 1;
+}
+[data-md-color-scheme="slate"] .aist-tool ::placeholder {
+  color: #A8ABB3;
+}
+.aist-tool input[type="text"],
+.aist-tool input[type="number"],
+.aist-tool select,
+.aist-tool textarea {
+  font: inherit;
+  color: var(--md-default-fg-color);
+  background: var(--md-default-bg-color);
+  border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: 0.25rem;
+  padding: 0.35rem 0.5rem;
+  max-inline-size: 100%;
+  min-block-size: 2rem;
+}
+.aist-tool textarea {
+  inline-size: 100%;
+  font-family: var(--md-code-font-family);
+  font-size: 0.7rem;
+}
+.aist-tool td input[type="text"] {
+  inline-size: 100%;
+  min-inline-size: 12rem;
+}
+.aist-tool input:focus-visible,
+.aist-tool select:focus-visible,
+.aist-tool textarea:focus-visible,
+.aist-btn:focus-visible {
+  outline: 2px solid var(--md-accent-fg-color);
+  outline-offset: 2px;
+}
+.aist-tool input[type="checkbox"],
+.aist-tool input[type="radio"] {
+  accent-color: var(--md-primary-fg-color);
+  min-inline-size: 1rem;
+  min-block-size: 1rem;
+}
+.aist-load {
+  margin: 0 0 1rem;
+}
+.md-typeset .aist-load summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Buttons */
+.aist-btn {
+  font: inherit;
+  font-weight: 700;
+  min-block-size: 2rem;
+  min-inline-size: 24px;
+  padding: 0.35rem 0.9rem;
+  border-radius: 0.3rem;
+  border: 1px solid var(--md-primary-fg-color);
+  background: var(--md-primary-fg-color);
+  color: #FFFFFF;
+  cursor: pointer;
+  margin: 0.3rem 0.5rem 0.3rem 0;
+}
+.aist-btn.secondary {
+  background: transparent;
+  color: var(--md-typeset-a-color);
+  border-color: currentColor;
+}
+.aist-btn:hover {
+  filter: brightness(1.1);
+}
+.aist-btn[data-copied]::after {
+  content: " \2714";
+}
+.aist-btn[data-failed]::after {
+  content: " \2716";
+}
+
+/* Output */
+.aist-out {
+  margin-top: 1rem;
+}
+.md-typeset h2.aist-h {
+  font-size: 0.85rem;
+  margin: 1.2rem 0 0.4rem;
+}
+.md-typeset .aist-big {
+  font-size: 0.9rem;
+}
+.md-typeset .aist-status {
+  font-weight: 700;
+}
+.aist-code-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+}
+.aist-code-head h2.aist-h {
+  margin-inline-end: auto;
+}
+.aist-copy {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.aist-tip {
+  font-size: 0.7rem;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.aist-tip:not(:empty) {
+  opacity: 1;
+}
+.md-typeset .aist-code pre {
+  margin-top: 0.3rem;
+}
+.aist-scroll {
+  overflow-x: auto;
+  margin: 0.4rem 0 1rem;
+}
+.md-typeset .aist-scroll table {
+  border-collapse: collapse;
+  font-size: 0.7rem;
+  min-inline-size: 100%;
+}
+.md-typeset .aist-scroll th,
+.md-typeset .aist-scroll td {
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+  padding: 0.35rem 0.6rem;
+  text-align: start;
+  vertical-align: middle;
+}
+.md-typeset .aist-scroll th {
+  font-weight: 700;
+}
+
+/* Checks: icon plus words, never color alone */
+.md-typeset ul.aist-checks,
+.md-typeset ul.aist-notes {
+  list-style: none;
+  padding: 0;
+  margin: 0.4rem 0 0.8rem;
+}
+.md-typeset ul.aist-checks > li,
+.md-typeset ul.aist-notes > li {
+  position: relative;
+  margin: 0.25rem 0;
+  padding-inline-start: 1.5em;
+}
+.md-typeset ul.aist-notes > li {
+  font-size: 0.7rem;
+}
+.md-typeset ul.aist-checks > li::before,
+.md-typeset ul.aist-notes > li::before {
+  position: absolute;
+  inset-inline-start: 0;
+  font-weight: 700;
+}
+.md-typeset li.ok::before { content: "\2714"; color: #13573A; }
+.md-typeset li.error::before { content: "\2716"; color: #A11D1D; }
+.md-typeset li.warn::before { content: "\26A0"; color: #8A4B08; }
+.md-typeset li.info::before { content: "\2139"; color: var(--md-default-fg-color--light); }
+.md-typeset li.error { font-weight: 700; }
+[data-md-color-scheme="slate"] .md-typeset li.ok::before { color: #8FD9B0; }
+[data-md-color-scheme="slate"] .md-typeset li.error::before { color: #F5A3A3; }
+[data-md-color-scheme="slate"] .md-typeset li.warn::before { color: #F7C58B; }
+
+.r { color: #13573A; font-weight: 700; }
+.w { color: #A11D1D; font-weight: 700; }
+[data-md-color-scheme="slate"] .r { color: #8FD9B0; }
+[data-md-color-scheme="slate"] .w { color: #F5A3A3; }
+
+/* Record strip */
+.aist-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: 0.6rem 0 0.3rem;
+}
+.aist-strip span {
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
+  border-radius: 2px;
+  border: 1px solid var(--md-default-fg-color--lighter);
+}
+.aist-strip span.t {
+  background: var(--md-primary-fg-color);
+  border-color: var(--md-primary-fg-color);
+}
+[data-md-color-scheme="slate"] .aist-strip span.t {
+  background: #ACA8EA;
+  border-color: #ACA8EA;
+}
+
+/* Tree */
+.aist-tree {
+  font-size: 0.75rem;
+  overflow-x: auto;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.4rem;
+}
+.md-typeset .aist-tree ul {
+  list-style: none;
+  margin: 0.3rem 0 0.3rem 0.4rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 2px solid var(--md-default-fg-color--lightest);
+}
+.md-typeset .aist-tree li {
+  margin: 0.35rem 0;
+}
+.aist-q {
+  font-weight: 700;
+}
+.aist-branch {
+  font-style: italic;
+}
+.aist-leaf {
+  display: inline-block;
+  font-weight: 700;
+  padding: 0 0.5rem;
+  border-radius: 1rem;
+  background: var(--md-code-bg-color);
+}
+.aist-counts {
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aist-tip {
+    transition: none;
+  }
+}
