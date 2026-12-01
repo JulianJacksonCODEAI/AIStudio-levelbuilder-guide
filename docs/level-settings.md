@@ -1,6 +1,6 @@
 # Level settings
 
-The AI Studio section of the edit page writes one JSON object, the level's `mode`. Each field below sets one key. The **[Settings builder](tools/settings-builder.md)** lets you try a combination and checks it against every rule on this page.
+The AI Studio section of the edit page writes one JSON object, the level's `mode`. Each field below sets one key. Set them on the level's edit page; Level Builder checks the rules below when you save.
 
 Field names were seen on the edit page on 2026-11-23 <span class="status tested">Tested</span>. What each key does comes from the lab's code and README <span class="status unverified">Not yet tested</span> unless the row says otherwise.
 

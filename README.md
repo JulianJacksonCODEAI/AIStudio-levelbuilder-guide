@@ -1,6 +1,6 @@
 # AI Studio Level Builder Guide
 
-How to build AI Studio (formerly AI Lab) decision tree levels and datasets in Code.org Level Builder, with two in-browser tools: a settings builder and a dataset JSON maker.
+How to build AI Studio (formerly AI Lab) decision tree levels and datasets in Code.org Level Builder, plus one in-browser tool, the dataset JSON maker.
 
 Live site: https://julianjacksoncodeai.github.io/AIStudio-levelbuilder-guide/
 
@@ -35,14 +35,14 @@ Private names live in the repository secret `PRIVATE_TERMS` (one per line), neve
 
 Run the privacy check locally with `python scripts/privacy_scan.py`.
 
-## The tools
+## The tool
 
 | File | What it holds |
 |---|---|
-| `docs/javascripts/ailab-csv.js` | CSV reading for the dataset JSON maker, plus AI Studio's 50-category limit. |
-| `docs/javascripts/ailab-tools.js` | The two tools. Each fills the `<div data-aist-tool="…">` on its page. The save rules and messages copy `dashboard/app/models/levels/ailab.rb`. |
+| `docs/javascripts/ailab-csv.js` | CSV reading, plus AI Studio's 50-category limit. |
+| `docs/javascripts/ailab-tools.js` | The dataset JSON maker. It fills the `<div data-aist-tool="…">` on its page. |
 | `docs/stylesheets/tools.css` | Tool styles, light and dark. |
 
-When AI Studio's save rules or dataset format change, update these files and the matching guide pages, then change the `?v=` dates in `zensical.toml`.
+When AI Studio's dataset format changes, update these files and the Datasets page, then change the `?v=` dates in `zensical.toml`.
 
-To check a dataset's tree, upload the CSV on a test level in AI Studio (see the Datasets page). The guide no longer has its own tree preview or test-record calculator: AI Studio's **Test on** setting and **Upload CSV** do those jobs.
+Keep it simple: the guide only adds a tool for work AI Studio and Level Builder can't do. Level settings are set on the level's edit page, test records with AI Studio's **Test on** setting, and a dataset's tree is checked with **Upload CSV** on a test level.

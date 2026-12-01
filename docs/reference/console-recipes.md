@@ -12,7 +12,7 @@ fetch('/levels/{level ID}/level_properties')
   .then(p => console.log(JSON.stringify(p, null, 2)))
 ```
 
-Paste the `mode` part into the [Settings builder](../tools/settings-builder.md) to check it.
+Compare the `mode` part with [Level settings](../level-settings.md).
 
 ## Upload a CSV without the file picker <span class="status tested">Tested</span>
 
