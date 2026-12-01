@@ -17,58 +17,54 @@
     });
   }
 
-  function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+  function plural(n, word, many) { return n + " " + (n === 1 ? word : (many || word + "s")); }
 
   /* ---------- Shared pieces ---------- */
 
-  // A code block with a copy button (and an optional download button).
-  function outputBlock(title, text, download) {
-    var id = nextId("code");
-    return (
-      '<div class="aist-code">' +
-      '<div class="aist-code-head"><h2 class="aist-h">' + esc(title) + "</h2>" +
-      '<span class="aist-copy">' +
-      '<button type="button" class="aist-btn secondary" data-aist-copy="' + id + '">Copy</button>' +
-      '<span class="aist-tip" role="status"></span></span>' +
-      (download
-        ? '<button type="button" class="aist-btn secondary" data-aist-download="' + id + '" data-filename="' + esc(download) + '">Download ' + esc(download) + "</button>"
-        : "") +
-      "</div>" +
-      '<pre><code id="' + id + '">' + esc(text) + "</code></pre></div>"
-    );
+  function copyButton(targetId) {
+    return '<span class="aist-copy"><button type="button" class="aist-btn secondary" data-aist-copy="' + targetId + '">Copy</button>' +
+      '<span class="aist-tip" role="status"></span></span>';
+  }
+  function downloadButton(targetId, filename, type) {
+    return '<span class="aist-copy"><button type="button" class="aist-btn secondary" data-aist-download="' + targetId + '" data-filename="' + esc(filename) +
+      '" data-type="' + type + '">Download ' + esc(filename) + "</button>" +
+      '<span class="aist-tip" role="status"></span></span>';
   }
 
   var LEVEL_LABELS = { error: "Problem", warn: "Check", info: "Note", ok: "OK" };
+  var LEVEL_ORDER = { error: 0, warn: 1, info: 2, ok: 3 };
 
+  // A check can name a field; then the field name links to that field's row.
   function checkList(items) {
     if (!items.length) { return ""; }
     return '<ul class="aist-checks">' + items.map(function (c) {
-      return '<li class="' + c.level + '"><span class="aist-visually-hidden">' + LEVEL_LABELS[c.level] + ": </span>" + esc(c.text) + "</li>";
+      var lead = c.rowId ? '<a href="#' + c.rowId + '" data-aist-jump="' + c.rowId + '">' + esc(c.field) + "</a> " : "";
+      return '<li class="' + c.level + '"><span class="aist-visually-hidden">' + LEVEL_LABELS[c.level] + ": </span>" + lead + esc(c.text) + "</li>";
     }).join("") + "</ul>";
   }
 
-  function table(head, rows) {
-    return '<div class="aist-scroll"><table class="aist-table"><thead><tr>' + head.map(function (h) { return '<th scope="col">' + esc(h) + "</th>"; }).join("") +
-      "</tr></thead><tbody>" + rows.map(function (r) {
-        return "<tr>" + r.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>";
-      }).join("") + "</tbody></table></div>";
-  }
-
-  // Copy and download, wired once for every tool.
-  var copyTimers = new WeakMap();
-  function report(button, ok) {
+  // Copy, download and jump-to-field, wired once. A failed copy selects the text so Ctrl+C still works.
+  var tipTimers = new WeakMap();
+  function report(button, message, state) {
     var tip = button.nextElementSibling;
-    clearTimeout(copyTimers.get(button));
-    button.removeAttribute("data-copied");
-    button.removeAttribute("data-failed");
+    clearTimeout(tipTimers.get(button));
     tip.textContent = "";
-    button.setAttribute(ok ? "data-copied" : "data-failed", "");
-    requestAnimationFrame(function () { tip.textContent = ok ? "Copied" : "Copy failed"; });
-    copyTimers.set(button, setTimeout(function () {
-      button.removeAttribute("data-copied");
+    button.toggleAttribute("data-failed", state === "failed");
+    requestAnimationFrame(function () { tip.textContent = message; });
+    tipTimers.set(button, setTimeout(function () {
       button.removeAttribute("data-failed");
       tip.textContent = "";
-    }, 2000));
+    }, state === "failed" ? 6000 : 2000));
+  }
+  function selectText(el) {
+    var range = document.createRange();
+    range.selectNodeContents(el);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+  function reduceMotion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
   if (!window.__aistWired) {
     window.__aistWired = true;
@@ -78,11 +74,11 @@
       if (copyBtn) {
         var src = document.getElementById(copyBtn.getAttribute("data-aist-copy"));
         if (!src) { return; }
-        var text = src.textContent;
+        var fail = function () { selectText(src); report(copyBtn, "Selected below. Press Ctrl+C to copy.", "failed"); };
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () { report(copyBtn, true); }, function () { report(copyBtn, false); });
+          navigator.clipboard.writeText(src.textContent).then(function () { report(copyBtn, "Copied", "done"); }, fail);
         } else {
-          report(copyBtn, false);
+          fail();
         }
         return;
       }
@@ -90,7 +86,8 @@
       if (dl) {
         var code = document.getElementById(dl.getAttribute("data-aist-download"));
         if (!code) { return; }
-        var blob = new Blob([code.textContent + "\n"], { type: "application/json" });
+        var body = code.textContent.replace(/\s*$/, "\n");
+        var blob = new Blob([body], { type: dl.getAttribute("data-type") || "application/json" });
         var a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = dl.getAttribute("data-filename");
@@ -98,32 +95,8 @@
         a.click();
         a.remove();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+        report(dl, "Downloaded", "done");
       }
-    });
-  }
-
-  // A CSV box plus a file picker that reads the file into the box (locally).
-  function csvInputs(prefix, rows) {
-    var ta = nextId(prefix + "-csv"), file = nextId(prefix + "-file"), hint = nextId(prefix + "-hint");
-    return {
-      ids: { text: ta, file: file },
-      html:
-        '<div class="aist-field"><label for="' + ta + '">CSV text</label>' +
-        '<p class="aist-hint" id="' + hint + '">Paste the whole file, header line first.</p>' +
-        '<textarea id="' + ta + '" name="csv" rows="' + (rows || 8) + '" spellcheck="false" autocapitalize="none" autocorrect="off" aria-describedby="' + hint + '"></textarea></div>' +
-        '<div class="aist-field"><label for="' + file + '">Or open a CSV file</label>' +
-        '<input type="file" id="' + file + '" accept=".csv,text/csv"></div>'
-    };
-  }
-  function wireFile(root, ids, then) {
-    var input = root.querySelector("#" + ids.file);
-    input.addEventListener("change", function () {
-      var f = input.files && input.files[0];
-      if (!f) { return; }
-      f.text().then(function (text) {
-        root.querySelector("#" + ids.text).value = text;
-        if (then) { then(); }
-      });
     });
   }
 
@@ -133,164 +106,355 @@
     return { head: data[0].map(function (h) { return h.trim(); }), rows: data.slice(1) };
   }
 
+  // A file name as a dataset id: lowercase letters, numbers and hyphens.
+  function idFromFileName(name) {
+    return String(name).replace(/\.csv$/i, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
   /* ---------- Dataset JSON maker ---------- */
 
   function initJson(root) {
-    var csv = csvInputs("dj", 7);
     var f = {};
-    ["read", "fields", "id", "name", "image", "desc", "source", "updated", "by", "uses", "misuses", "go", "out"].forEach(function (k) { f[k] = nextId("dj-" + k); });
+    ["csv", "csvHint", "file", "read", "readMsg", "fields", "id", "name", "image", "desc", "source", "updated", "by",
+      "uses", "misuses", "go", "out", "live"].forEach(function (k) { f[k] = nextId("dj-" + k); });
+
     function text(k, label, hint, area) {
       return '<div class="aist-field"><label for="' + f[k] + '">' + label + "</label>" +
         (hint ? '<p class="aist-hint" id="' + f[k] + '-h">' + hint + "</p>" : "") +
         (area ? '<textarea id="' + f[k] + '" rows="2"' : '<input type="text" id="' + f[k] + '" autocomplete="off"') +
         (hint ? ' aria-describedby="' + f[k] + '-h"' : "") + (area ? "></textarea>" : ">") + "</div>";
     }
+
     root.innerHTML =
       '<form class="aist-form" aria-label="Dataset JSON maker" novalidate>' +
-      "<fieldset><legend>CSV</legend>" + csv.html +
-      '<button type="button" class="aist-btn" id="' + f.read + '">Read the CSV</button></fieldset>' +
-      "<fieldset><legend>Dataset</legend>" +
-      text("id", "Dataset id", "The file name without .csv, for example zoo-animals. Letters, numbers and hyphens.") +
-      text("name", "Tile name", "What students see on the dataset tile, for example Zoo Animals.") +
-      '<div class="aist-check"><input type="checkbox" id="' + f.image + '"><label for="' + f.image + '">It has a tile picture (<code>&lt;id&gt;.jpg</code>)</label></div>' +
+      "<fieldset><legend>CSV</legend>" +
+      '<div class="aist-field"><label for="' + f.csv + '">CSV text</label>' +
+      '<p class="aist-hint" id="' + f.csvHint + '">Paste the whole file, header line first, with commas between fields.</p>' +
+      '<textarea id="' + f.csv + '" rows="7" spellcheck="false" autocapitalize="none" autocorrect="off" aria-describedby="' + f.csvHint + '"></textarea></div>' +
+      '<div class="aist-field"><label for="' + f.file + '">Or open a CSV file</label>' +
+      '<input type="file" id="' + f.file + '" accept=".csv,text/csv"></div>' +
+      '<button type="button" class="aist-btn" id="' + f.read + '">Read the CSV</button>' +
+      '<p class="aist-status" id="' + f.readMsg + '" role="status"></p>' +
       "</fieldset>" +
+      "<fieldset><legend>Dataset</legend>" +
+      '<div class="aist-row">' +
+      text("id", "Dataset id", "The file name without .csv, for example zoo-animals. Letters, numbers and hyphens only.") +
+      text("name", "Dataset name", "Shown in Level Builder's Dataset list and on the dataset's tile, for example Zoo Animals.") +
+      "</div>" +
+      '<div class="aist-check"><input type="checkbox" id="' + f.image + '"><label for="' + f.image + '">It has a tile picture. Send it to the engineer as <code>&lt;id&gt;.jpg</code>.</label></div>' +
+      "</fieldset>" +
+      '<div id="' + f.fields + '"></div>' +
       "<fieldset><legend>About this data (students read this)</legend>" +
       text("desc", "Description", "What the records are.", true) +
       text("source", "Source", "Where the records come from. Say if they're made up.") +
-      '<div class="aist-row">' + text("updated", "Last updated", "A year is enough.") + text("by", "Created by") + "</div>" +
+      '<div class="aist-row">' +
+      text("updated", "Last updated", "A year is enough, for example 2026.") +
+      text("by", "Created by", "A person or team, for example CodeAI curriculum.") + "</div>" +
       text("uses", "Potential uses", "What students could predict with it.", true) +
       text("misuses", "Potential misuses", "What it shouldn't be used for, and why.", true) +
       "</fieldset>" +
-      '<div id="' + f.fields + '"></div>' +
-      '<button type="submit" class="aist-btn" id="' + f.go + '">Make the JSON</button></form>' +
+      '<button type="button" class="aist-btn" id="' + f.go + '">Make the JSON</button></form>' +
+      '<p class="aist-visually-hidden" id="' + f.live + '" role="status"></p>' +
       '<div class="aist-out" id="' + f.out + '"></div>';
 
     var $ = function (k) { return root.querySelector("#" + (f[k] || k)); };
-    var data = null, info = {};
+    var data = null, info = {}, rowIds = {}, readText = null;
 
+    function announce(msg) {
+      var live = $("live");
+      live.textContent = "";
+      requestAnimationFrame(function () { live.textContent = msg; });
+    }
+    function readMessage(msg, isError) {
+      var p = $("readMsg");
+      p.textContent = msg;
+      p.classList.toggle("aist-field-error", !!isError);
+    }
+    // Read is the main button until a CSV is read, and again whenever the CSV box changes.
+    function syncReadButton() {
+      $("read").classList.toggle("secondary", readText !== null && $("csv").value === readText);
+    }
+
+    // The choices already made, by field name, so reading the CSV again keeps them.
+    function captureChoices() {
+      var c = { fields: {}, label: null, idField: null };
+      root.querySelectorAll("[data-field]").forEach(function (row) {
+        c.fields[row.getAttribute("data-field")] = {
+          type: row.querySelector('[data-k="type"]').value,
+          desc: row.querySelector('[data-k="desc"]').value
+        };
+      });
+      var lab = root.querySelector('[data-k="label"]'), idf = root.querySelector('[data-k="idfield"]');
+      if (lab) { c.label = lab.value; }
+      if (idf) { c.idField = idf.value; }
+      return c;
+    }
+
+    function summarize(vals, numeric) {
+      if (numeric) {
+        var nums = vals.map(Number);
+        return "Numbers from " + Math.min.apply(null, nums) + " to " + Math.max.apply(null, nums);
+      }
+      var cats = window.AilabCsv.uniq(vals);
+      var shown = cats.slice(0, 4).join(", ") + (cats.length > 4 ? ", …" : "");
+      return plural(cats.length, "category", "categories") + ": " + shown;
+    }
+
+    // Commas are the only separator AI Studio reads.
+    function wrongSeparator(textValue) {
+      var first = textValue.replace(/^﻿/, "").split(/\r?\n/)[0] || "";
+      if (first.indexOf(",") >= 0) { return null; }
+      if (first.indexOf("\t") >= 0) { return "tabs"; }
+      if (first.indexOf(";") >= 0) { return "semicolons"; }
+      return null;
+    }
+
+    function markOldFields(isOld) {
+      var box = $("fields");
+      box.classList.toggle("is-old", isOld && !!box.innerHTML);
+      var note = box.querySelector(".aist-old-note");
+      if (note) { note.hidden = !isOld; }
+    }
+
+    // Reads the CSV box. Returns false, and greys out the last good fields, when it can't.
     function read() {
-      data = readCsv($(csv.ids.text).value);
-      $("out").innerHTML = "";
-      if (!data || !data.head.length) { $("fields").innerHTML = checkList([{ level: "error", text: "Paste a CSV with a header line." }]); return; }
+      var value = $("csv").value;
+      var sep = wrongSeparator(value);
+      var next = sep ? null : readCsv(value);
+      if (sep || !next || !next.head.length || !next.rows.length) {
+        readMessage(sep
+          ? "This CSV uses " + sep + " between fields. Save it as comma-separated values (in Google Sheets: File > Download > Comma-separated values) and paste it again."
+          : value.trim() ? "This CSV needs a header line and at least one record under it." : "Paste a CSV first, or open a file.", true);
+        markOldFields(true);
+        return false;
+      }
+      var kept = captureChoices();
+      data = next;
+      readText = value;
       info = {};
-      var rows = data.head.map(function (h, i) {
+      rowIds = {};
+      var head = data.head, n = data.rows.length;
+      head.forEach(function (h, i) {
         var vals = data.rows.map(function (r) { return String(r[i] == null ? "" : r[i]).trim(); });
         var filled = vals.filter(function (v) { return v !== ""; });
         var numeric = filled.length > 0 && filled.every(window.AilabCsv.isNum);
-        info[i] = { blanks: vals.length - filled.length, cats: window.AilabCsv.uniq(filled).length, numeric: numeric, values: filled };
-        var tid = nextId("dj-t"), did = nextId("dj-d"), lid = nextId("dj-l"), iid = nextId("dj-i");
-        return [
-          esc(h),
-          '<label class="aist-visually-hidden" for="' + tid + '">Type of ' + esc(h) + "</label>" +
-            '<select id="' + tid + '" data-k="type"><option value="categorical"' + (numeric ? "" : " selected") + '>categorical</option><option value="numerical"' + (numeric ? " selected" : "") + ">numerical</option></select>",
-          '<label class="aist-visually-hidden" for="' + did + '">Description of ' + esc(h) + "</label>" +
-            '<input type="text" id="' + did + '" data-k="desc" placeholder="A question, for example: Does it have hair?">',
-          '<input type="radio" name="' + f.fields + '-label" id="' + lid + '" value="' + i + '"' + (i === data.head.length - 1 ? " checked" : "") + '><label class="aist-visually-hidden" for="' + lid + '">Default label: ' + esc(h) + "</label>",
-          '<input type="radio" name="' + f.fields + '-id" id="' + iid + '" value="' + i + '"><label class="aist-visually-hidden" for="' + iid + '">Default ID: ' + esc(h) + "</label>"
-        ];
+        var cats = window.AilabCsv.uniq(filled).length;
+        info[h] = { blanks: vals.length - filled.length, cats: cats, numeric: numeric, summary: filled.length ? summarize(filled, numeric) : "No values" };
       });
-      var noneL = nextId("dj-nl"), noneI = nextId("dj-ni");
-      rows.push(["<em>None</em>", "", "",
-        '<input type="radio" name="' + f.fields + '-label" id="' + noneL + '" value=""><label class="aist-visually-hidden" for="' + noneL + '">No default label</label>',
-        '<input type="radio" name="' + f.fields + '-id" id="' + noneI + '" value="" checked><label class="aist-visually-hidden" for="' + noneI + '">No default ID</label>']);
+
+      var labelPick = kept.label !== null && (kept.label === "" || head.indexOf(kept.label) >= 0) ? kept.label : head[head.length - 1];
+      var idGuess = "";
+      if (head.length > 1) {
+        head.some(function (h) {
+          var d = info[h];
+          if (h !== labelPick && !d.numeric && d.cats === n && n > 1) { idGuess = h; return true; }
+          return false;
+        });
+      }
+      var idPick = kept.idField !== null && (kept.idField === "" || (head.indexOf(kept.idField) >= 0 && kept.idField !== labelPick)) ? kept.idField : idGuess;
+      var options = function (pick) {
+        return '<option value=""' + (pick === "" ? " selected" : "") + ">None</option>" + head.map(function (h) {
+          return '<option value="' + esc(h) + '"' + (h === pick ? " selected" : "") + ">" + esc(h) + "</option>";
+        }).join("");
+      };
+      var labId = nextId("dj-lab"), idId = nextId("dj-idf");
+      var rows = head.map(function (h) {
+        var k = kept.fields[h], d = info[h];
+        var type = k ? k.type : (d.numeric ? "numerical" : "categorical");
+        var rid = nextId("dj-row"), tid = nextId("dj-t"), did = nextId("dj-d"), sid = nextId("dj-s"), mid = nextId("dj-m");
+        rowIds[h] = { row: rid, msg: mid };
+        return '<div class="aist-fieldrow" id="' + rid + '" data-field="' + esc(h) + '">' +
+          '<p class="aist-fieldrow-name"><strong>' + esc(h) + '</strong> <span class="aist-meta" id="' + sid + '">' + esc(d.summary) + "</span></p>" +
+          '<div class="aist-fieldrow-body">' +
+          '<div class="aist-field"><label for="' + tid + '">Type</label>' +
+          '<select id="' + tid + '" data-k="type" aria-describedby="' + sid + " " + mid + '"><option value="categorical"' + (type === "numerical" ? "" : " selected") + '>Categorical</option>' +
+          '<option value="numerical"' + (type === "numerical" ? " selected" : "") + ">Numerical</option></select></div>" +
+          '<div class="aist-field aist-grow"><label for="' + did + '">Question for students</label>' +
+          '<input type="text" id="' + did + '" data-k="desc" value="' + esc(k ? k.desc : "") + '" aria-describedby="' + mid + '"></div>' +
+          "</div>" +
+          '<ul class="aist-checks aist-row-checks" id="' + mid + '"></ul>' +
+          "</div>";
+      });
+
       $("fields").innerHTML = "<fieldset><legend>Fields</legend>" +
-        '<p class="aist-status">' + plural(data.rows.length, "record") + ", " + plural(data.head.length, "field") + ".</p>" +
-        table(["Field", "Type", "Description", "Default label", "Default ID"], rows) + "</fieldset>";
-      if (!$("id").value.trim()) { $("id").focus(); }
+        '<p class="aist-old-note aist-field-error" hidden>These fields are from the last CSV that read correctly.</p>' +
+        '<p class="aist-hint">Each question shows in the field\'s details in AI Studio. Write it for your students, for example "Does the animal have hair?". A number field can still be categorical.</p>' +
+        '<div class="aist-row">' +
+        '<div class="aist-field"><label for="' + labId + '">Default label</label>' +
+        '<p class="aist-hint" id="' + labId + '-h">What students predict when a level locks the label without naming one.</p>' +
+        '<select id="' + labId + '" data-k="label" aria-describedby="' + labId + '-h">' + options(labelPick) + "</select></div>" +
+        '<div class="aist-field"><label for="' + idId + '">Default ID</label>' +
+        '<p class="aist-hint" id="' + idId + '-h">AI Studio names each record with it in the table and cards, for example the animal\'s name. Pick a field that\'s different in every record.</p>' +
+        '<select id="' + idId + '" data-k="idfield" aria-describedby="' + idId + '-h">' + options(idPick) + "</select></div>" +
+        "</div>" + rows.join("") + "</fieldset>";
+      markOldFields(false);
+      syncReadButton();
+      readMessage("Read " + plural(n, "record") + " and " + plural(head.length, "field") + ". Fill in the fields below.", false);
+      return true;
     }
 
     function make() {
-      if (!data) { read(); if (!data) { return; } }
-      var head = data.head, checks = [];
+      // Always read the box again, so the files match what's on screen.
+      if (!read()) {
+        $("out").innerHTML = "";
+        announce("Fix the CSV first.");
+        $("csv").focus();
+        return;
+      }
+      var head = data.head, checks = [], rowNotes = {};
       var id = $("id").value.trim(), name = $("name").value.trim();
-      var csvText = $(csv.ids.text).value;
-      var bytes = new Blob([csvText]).size;
+      var bytes = new Blob([$("csv").value]).size;
       var dupes = head.filter(function (h, i) { return head.indexOf(h) !== i; });
-      var trs = $("fields").querySelectorAll("tbody tr");
-      var fields = head.map(function (h, i) {
-        var tr = trs[i];
-        return { id: h, type: tr.querySelector('[data-k="type"]').value, description: tr.querySelector('[data-k="desc"]').value.trim() };
+      var fields = [];
+      root.querySelectorAll("[data-field]").forEach(function (row) {
+        fields.push({ id: row.getAttribute("data-field"), type: row.querySelector('[data-k="type"]').value, description: row.querySelector('[data-k="desc"]').value.trim() });
       });
-      var labelPick = root.querySelector('input[name="' + f.fields + '-label"]:checked');
-      var idPick = root.querySelector('input[name="' + f.fields + '-id"]:checked');
-      var labelField = labelPick && labelPick.value !== "" ? head[Number(labelPick.value)] : null;
-      var idField = idPick && idPick.value !== "" ? head[Number(idPick.value)] : null;
+      var labelField = root.querySelector('[data-k="label"]').value || null;
+      var idField = root.querySelector('[data-k="idfield"]').value || null;
+
+      // A problem with one field: listed in the checks with a link, and shown on the field's row.
+      function fieldCheck(level, fieldName, textValue) {
+        var ids = rowIds[fieldName];
+        checks.push({ level: level, field: fieldName, rowId: ids && ids.row, text: textValue });
+        (rowNotes[fieldName] = rowNotes[fieldName] || []).push({ level: level, text: textValue.charAt(0).toUpperCase() + textValue.slice(1) });
+      }
 
       if (!id) { checks.push({ level: "error", text: "Add a dataset id." }); }
-      else if (!/^[A-Za-z0-9][A-Za-z0-9-]*$/.test(id)) { checks.push({ level: "warn", text: "Use only letters, numbers and hyphens in the id; it becomes the file names." }); }
-      if (!name) { checks.push({ level: "error", text: "Add a tile name. The manifest and the dataset manager need one." }); }
+      else if (!/^[A-Za-z0-9][A-Za-z0-9-]*$/.test(id)) { checks.push({ level: "error", text: "Use only letters, numbers and hyphens in the dataset id. It becomes the file names." }); }
+      if (!name) { checks.push({ level: "error", text: "Add a dataset name." }); }
       if (data.rows.length < 2) { checks.push({ level: "error", text: "A dataset needs at least 2 records." }); }
-      if (bytes >= 5 * 1024 * 1024) { checks.push({ level: "error", text: "The CSV is " + (bytes / 1048576).toFixed(1) + " MB. The dataset manager takes files under 5 MB." }); }
-      if (dupes.length) { checks.push({ level: "error", text: "Two fields share a name: " + window.AilabCsv.uniq(dupes).join(", ") + "." }); }
+      if (bytes >= 5 * 1024 * 1024) { checks.push({ level: "error", text: "The CSV is " + (bytes / 1048576).toFixed(1) + " MB. Datasets must be under 5 MB." }); }
+      if (dupes.length) { checks.push({ level: "error", text: "Two fields share a name: " + window.AilabCsv.uniq(dupes).join(", ") + ". Rename one in the CSV." }); }
       if (head.some(function (h) { return h === ""; })) { checks.push({ level: "error", text: "A field has no name in the header." }); }
       var ragged = data.rows.map(function (r, i) { return r.length !== head.length ? i + 1 : 0; }).filter(Boolean);
-      if (ragged.length) { checks.push({ level: "error", text: "These records have a different number of cells than the header: " + ragged.slice(0, 10).join(", ") + (ragged.length > 10 ? "…" : "") + "." }); }
+      if (ragged.length) { checks.push({ level: "error", text: "These records have a different number of cells than the header: " + ragged.slice(0, 10).join(", ") + (ragged.length > 10 ? "…" : "") + ". Records count from 1, under the header." }); }
       if (labelField && labelField === idField) { checks.push({ level: "error", text: "The default label and the default ID can't be the same field." }); }
-      if (data.rows.length > 100) { checks.push({ level: "info", text: "The Dataset tab shows only the first 100 of " + data.rows.length + " records." }); }
-      fields.forEach(function (fl, i) {
-        var d = info[i];
-        if (d.blanks) { checks.push({ level: "warn", text: fl.id + " has " + plural(d.blanks, "blank cell") + ". Fill every cell." }); }
-        if (fl.type === "numerical" && !d.numeric) { checks.push({ level: "error", text: fl.id + " is numerical but has values that aren't numbers." }); }
+
+      var noQuestion = [], notAsked = [];
+      fields.forEach(function (fl) {
+        var d = info[fl.id] || { blanks: 0, cats: 0, numeric: false };
+        if (d.blanks) { fieldCheck("error", fl.id, "has " + plural(d.blanks, "blank cell") + ". Fill every cell in the CSV."); }
+        if (fl.type === "numerical" && !d.numeric) { fieldCheck("error", fl.id, "is set to Numerical but has values that aren't numbers."); }
         if (fl.type === "categorical" && d.cats > window.AilabCsv.MAX_OPTIONS && fl.id !== idField) {
-          checks.push({ level: "warn", text: fl.id + " has " + d.cats + " categories. Over 50, it can't be used to train." });
+          fieldCheck("warn", fl.id, "has " + d.cats + " categories. Over 50, it can't be used to train.");
         }
-        if (!fl.description) { checks.push({ level: "warn", text: fl.id + " has no description. Students see it in the field's details." }); }
-        else if (!/\?$/.test(fl.description)) { checks.push({ level: "info", text: fl.id + ": write the description as a question." }); }
+        if (!fl.description) { noQuestion.push(fl.id); (rowNotes[fl.id] = rowNotes[fl.id] || []).push({ level: "warn", text: "No question yet." }); }
+        else if (!/\?$/.test(fl.description)) { notAsked.push(fl.id); (rowNotes[fl.id] = rowNotes[fl.id] || []).push({ level: "info", text: "Write this as a question." }); }
       });
-      if (labelField && fields[head.indexOf(labelField)].type === "numerical") {
-        checks.push({ level: "warn", text: "The default label is numerical, so AI Studio builds a regression tree. Use categorical for classification." });
+      if (noQuestion.length) {
+        checks.push({ level: "warn", text: plural(noQuestion.length, "field") + (noQuestion.length === 1 ? " has" : " have") + " no question yet: " + noQuestion.join(", ") + "." });
       }
-      ["desc", "source", "uses", "misuses"].forEach(function (k) {
-        if (!$(k).value.trim()) { checks.push({ level: "warn", text: { desc: "Description", source: "Source", uses: "Potential uses", misuses: "Potential misuses" }[k] + " is blank. Students see it in About this data." }); }
-      });
-      if (!checks.some(function (c) { return c.level === "error"; })) { checks.unshift({ level: "ok", text: "Ready: the metadata fields match the CSV header." }); }
+      if (notAsked.length) { checks.push({ level: "info", text: "Write these as questions: " + notAsked.join(", ") + "." }); }
+      if (labelField && fields.some(function (fl) { return fl.id === labelField && fl.type === "numerical"; })) {
+        checks.push({ level: "warn", text: "The default label is numerical, so the tree predicts numbers. Use categorical for most lessons." });
+      }
+      var blankCard = ["desc", "source", "uses", "misuses"].filter(function (k) { return !$(k).value.trim(); })
+        .map(function (k) { return { desc: "Description", source: "Source", uses: "Potential uses", misuses: "Potential misuses" }[k]; });
+      if (blankCard.length) { checks.push({ level: "warn", text: "About this data is missing: " + blankCard.join(", ") + ". Students read this." }); }
+      if (data.rows.length > 100) { checks.push({ level: "info", text: "The Dataset tab shows only the first 100 of " + data.rows.length + " records." }); }
 
-      var card = {};
-      if ($("desc").value.trim()) { card.description = $("desc").value.trim(); }
-      if ($("source").value.trim()) { card.source = $("source").value.trim(); }
-      if ($("updated").value.trim()) { card.lastUpdated = $("updated").value.trim(); }
-      var ctx = {};
-      if ($("by").value.trim()) { ctx.createdBy = $("by").value.trim(); }
-      if ($("uses").value.trim()) { ctx.potentialUses = $("uses").value.trim(); }
-      if ($("misuses").value.trim()) { ctx.potentialMisuses = $("misuses").value.trim(); }
-      if (Object.keys(ctx).length) { card.context = ctx; }
-      var meta = { name: id || "dataset-id", card: card };
-      if (labelField) { meta.defaultLabelColumn = labelField; }
-      if (idField) { meta.defaultIdColumn = idField; }
-      meta.fields = fields.map(function (fl) {
-        var o = { id: fl.id, type: fl.type };
-        if (fl.description) { o.description = fl.description; }
-        return o;
+      // Show each field's own notes on its row.
+      Object.keys(rowIds).forEach(function (h) {
+        var list = (rowNotes[h] || []).sort(function (a, b) { return LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]; });
+        var ul = document.getElementById(rowIds[h].msg);
+        if (ul) {
+          ul.innerHTML = list.map(function (c) {
+            return '<li class="' + c.level + '"><span class="aist-visually-hidden">' + LEVEL_LABELS[c.level] + ": </span>" + esc(c.text) + "</li>";
+          }).join("");
+        }
       });
-      var manifest = { id: id || "dataset-id", name: name || "Tile name", path: "datasets/" + (id || "dataset-id") + ".csv", metadataPath: "datasets/" + (id || "dataset-id") + ".json" };
-      if ($("image").checked) { manifest.imagePath = "datasets/" + (id || "dataset-id") + ".jpg"; }
-      manifest.rowCount = data.rows.length;
 
+      checks.sort(function (a, b) { return LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]; });
+      var errors = checks.filter(function (c) { return c.level === "error"; }).length;
+      var others = checks.length - errors;
+      var summary = errors
+        ? plural(errors, "problem") + " to fix" + (others ? ", " + plural(others, "suggestion") : "") + "."
+        : "Ready to send" + (others ? ", with " + plural(others, "suggestion") : "") + ".";
+
+      var html = '<h2 class="aist-h" tabindex="-1">Checks</h2>' +
+        '<p class="aist-banner ' + (errors ? "error" : "ok") + '"><strong>' + esc(summary) + "</strong>" +
+        (errors ? " The files appear when nothing blocks them." : others ? " Suggestions don't block the files, but fixing them makes the dataset better for students." : "") + "</p>" +
+        checkList(checks);
+      if (errors) {
+        html += "<p>Fix the problems above, then click <strong>Make the JSON</strong> again.</p>";
+      } else {
+        var card = {};
+        if ($("desc").value.trim()) { card.description = $("desc").value.trim(); }
+        if ($("source").value.trim()) { card.source = $("source").value.trim(); }
+        if ($("updated").value.trim()) { card.lastUpdated = $("updated").value.trim(); }
+        var ctx = {};
+        if ($("by").value.trim()) { ctx.createdBy = $("by").value.trim(); }
+        if ($("uses").value.trim()) { ctx.potentialUses = $("uses").value.trim(); }
+        if ($("misuses").value.trim()) { ctx.potentialMisuses = $("misuses").value.trim(); }
+        if (Object.keys(ctx).length) { card.context = ctx; }
+        var meta = { name: id, card: card };
+        if (labelField) { meta.defaultLabelColumn = labelField; }
+        if (idField) { meta.defaultIdColumn = idField; }
+        meta.fields = fields.map(function (fl) {
+          var o = { id: fl.id, type: fl.type };
+          if (fl.description) { o.description = fl.description; }
+          return o;
+        });
+        var manifest = { id: id, name: name, path: "datasets/" + id + ".csv", metadataPath: "datasets/" + id + ".json" };
+        if ($("image").checked) { manifest.imagePath = "datasets/" + id + ".jpg"; }
+        manifest.rowCount = data.rows.length;
+        var csvId = nextId("dj-csvout"), jsonId = nextId("dj-json"), entryId = nextId("dj-entry");
+        html += '<h2 class="aist-h">Send these to the engineer</h2>' +
+          '<ol class="aist-send">' +
+          '<li><p><strong>' + esc(id) + '.csv</strong>, the records as pasted.</p><div class="aist-code-head">' + downloadButton(csvId, id + ".csv", "text/csv") + "</div>" +
+          '<pre hidden><code id="' + csvId + '">' + esc($("csv").value.replace(/\r\n/g, "\n")) + "</code></pre></li>" +
+          '<li><p><strong>' + esc(id) + '.json</strong>, the description of the dataset.</p><div class="aist-code-head">' + copyButton(jsonId) + downloadButton(jsonId, id + ".json", "application/json") + "</div>" +
+          '<pre><code id="' + jsonId + '">' + esc(JSON.stringify(meta, null, 2)) + "</code></pre></li>" +
+          '<li><p><strong>The dataset list entry</strong>, which adds it to the Dataset list. Paste it into your message to the engineer.</p><div class="aist-code-head">' + copyButton(entryId) + "</div>" +
+          '<pre><code id="' + entryId + '">' + esc(JSON.stringify(manifest, null, 2)) + "</code></pre></li>" +
+          "</ol>" +
+          ($("image").checked ? "<p>Also send the tile picture as <code>" + esc(id) + ".jpg</code>.</p>" : "");
+      }
       var out = $("out");
-      out.innerHTML = '<h2 class="aist-h">Checks</h2>' + checkList(checks) +
-        outputBlock("Metadata: " + (id || "dataset-id") + ".json", JSON.stringify(meta, null, 2), (id || "dataset-id") + ".json") +
-        outputBlock("Manifest entry (for the engineer)", JSON.stringify(manifest, null, 2));
+      out.innerHTML = html;
+      announce(summary);
+      var h = out.querySelector("h2");
+      h.focus({ preventScroll: true });
+      h.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
     }
 
-    wireFile(root, csv.ids, read);
+    $("file").addEventListener("change", function () {
+      var file = $("file").files && $("file").files[0];
+      if (!file) { return; }
+      file.text().then(function (t) {
+        $("csv").value = t;
+        if (!$("id").value.trim()) { $("id").value = idFromFileName(file.name); }
+        read();
+      });
+    });
+    // Field links in the checks jump to the field's row. Handled here, before the theme's own link handling.
+    $("out").addEventListener("click", function (event) {
+      var jump = event.target.closest("[data-aist-jump]");
+      if (!jump) { return; }
+      event.preventDefault();
+      event.stopPropagation();
+      var row = document.getElementById(jump.getAttribute("data-aist-jump"));
+      if (!row) { return; }
+      row.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "center" });
+      var control = row.querySelector("input, select");
+      if (control) { control.focus({ preventScroll: true }); }
+    });
+    $("csv").addEventListener("input", syncReadButton);
     $("read").addEventListener("click", read);
-    root.querySelector("form").addEventListener("submit", function (event) { event.preventDefault(); make(); });
+    $("go").addEventListener("click", make);
+    // Enter in a text box doesn't make the files halfway through the form.
+    root.querySelector("form").addEventListener("submit", function (event) { event.preventDefault(); });
   }
 
   /* ---------- Start ---------- */
 
-  var TOOLS = [
-    ["dataset-json-maker", initJson]
-  ];
   function init() {
     if (!window.AilabCsv) { return; }
-    TOOLS.forEach(function (t) {
-      var root = document.querySelector('[data-aist-tool="' + t[0] + '"]');
-      if (root && !root.hasAttribute("data-ready")) {
-        root.setAttribute("data-ready", "");
-        t[1](root);
-      }
-    });
+    var root = document.querySelector('[data-aist-tool="dataset-json-maker"]');
+    if (root && !root.hasAttribute("data-ready")) {
+      root.setAttribute("data-ready", "");
+      initJson(root);
+    }
   }
   if (window.document$ && typeof window.document$.subscribe === "function") {
     window.document$.subscribe(init);
