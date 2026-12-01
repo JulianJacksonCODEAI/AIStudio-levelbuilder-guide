@@ -18,7 +18,7 @@ Since 2026-11-24, a level with **Hide training and testing** ignores saved trees
 
 | Check | How |
 |---|---|
-| The settings save without an error | [Settings builder](tools/settings-builder.md) lists every rule. |
+| The settings save without an error | Level Builder names any broken rule when you save. [Level settings](level-settings.md) lists them. |
 | The dataset is in AI Studio, with the exact id | The **Dataset** dropdown lists it. |
 | The test records are the ones you planned | [Test records](test-records.md): a percent is rounded up, and one record always stays for training |
 | The tree is the one the lesson needs | Upload the CSV on a test level and train it. See [Datasets](datasets.md). |
