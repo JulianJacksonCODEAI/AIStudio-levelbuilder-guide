@@ -1,0 +1,28 @@
+# Limits
+
+What AI Studio can't do yet, so you can plan around it.
+
+| Limit | Status |
+|---|---|
+| Students can't edit, add, delete or relabel records. Build a separate dataset for each version a lesson needs. | <span class="status tested">Tested</span> |
+| A level loads one dataset. | <span class="status tested">Tested</span> |
+| New datasets need an engineer until Level Builder can add them. | <span class="status tested">Tested</span> |
+| The **Dataset** tab shows the first 100 records. | <span class="status tested">Tested</span> |
+| No side-by-side tree comparison. **All results** lists each tree's accuracy. | <span class="status tested">Tested</span> |
+| A test case can't be saved and run again after retraining. | <span class="status tested">Tested</span> |
+| Trained models can't be saved for App Lab, so **Hide the save model step** does nothing. | <span class="status unverified">Not yet tested</span> |
+| How blank cells train isn't confirmed. Fill every cell. | <span class="status unverified">Not yet tested</span> |
+| **Upload CSV** is for development only. | <span class="status tested">Tested</span> |
+| In pairs, only the partner who trains has the work in AI Studio. | <span class="status tested">Tested</span> |
+
+## AI Studio and the older AI Lab
+
+A level runs AI Studio when **Enable Lab 2** is ticked in **[EXPERIMENTAL] Lab 2** on the edit page. Without it, the level runs the older AI Lab.
+
+| Older AI Lab | AI Studio |
+|---|---|
+| One long instructions box | One instruction box per screen; the lesson plan's long instructions are written for you |
+| Always tests on the last 10 percent of records | Random or last records, as a number or a percent |
+| Students could save a model for App Lab | Not yet |
+
+Both use the same datasets, so a dataset change reaches both.

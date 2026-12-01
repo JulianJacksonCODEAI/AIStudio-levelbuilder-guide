@@ -10,20 +10,20 @@ extra_css = ["stylesheets/extra.css?v=2026-12-01.2", "stylesheets/tools.css?v=20
 extra_javascript = ["javascripts/ailab-csv.js?v=2026-12-01.2", "javascripts/ailab-tools.js?v=2026-12-01.2"]
 nav = [
   { "Home" = "index.md" },
+  { "Lessons learned" = "lessons-learned.md" },
   { "How-to" = [
     { "Make a level" = "make-a-level.md" },
     { "Level settings" = "level-settings.md" },
-    { "Test records" = "test-records.md" },
     { "Instructions" = "instructions.md" },
+    { "Test records" = "test-records.md" },
     { "Datasets" = "datasets.md" },
     { "Dataset JSON maker" = "tools/dataset-json-maker.md" },
     { "Test your level" = "test-your-level.md" },
   ] },
   { "Reference" = [
-    { "How the tree is built" = "reference/how-the-tree-is-built.md" },
+    { "Why your tree looks the way it does" = "reference/why-your-tree.md" },
     { "Student screens" = "reference/student-screens.md" },
-    { "Console recipes" = "reference/console-recipes.md" },
-    { "Limits and changes" = "reference/limits-and-changes.md" },
+    { "Limits" = "reference/limits.md" },
   ] },
 ]
 
