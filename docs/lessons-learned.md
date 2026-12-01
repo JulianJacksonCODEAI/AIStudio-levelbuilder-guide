@@ -7,8 +7,11 @@ What the curriculum team ran into while building AI Studio levels and datasets, 
 **You changed a level, but it still shows the old tree.** <span class="status tested">Tested</span>
 AI Studio saves each student's work on each level, you included, and reopens it. Open the level with a student account that has never opened it, or click **Start over**. See [Test your level](test-your-level.md).
 
-**You changed Test on or added records, but a student's test records didn't change.** <span class="status unverified">Not yet tested</span>
-A student's saved work keeps the test records it first used. **Start over** or a fresh account picks new ones. See [Test records](test-records.md).
+**You changed Test on, but a student's test records didn't change.** <span class="status tested">Tested</span>
+A student's saved work keeps the test records it first used, even when they train a new label or feature set. **Start over** or a fresh account picks new ones. See [Test records](test-records.md).
+
+**A level where students choose the dataset reopens at the dataset list.** <span class="status tested">Tested</span>
+With **None: students choose one or upload a CSV**, saved work doesn't remember which dataset was picked, so a student who comes back starts from the dataset list, and an uploaded CSV has to be uploaded again. With a dataset set on the level, AI Studio rebuilds the student's last tree.
 
 **Pretrained levels have no Start over.** <span class="status tested">Tested</span>
 With **Pretrain the model** on, students can't retrain or start over, so test a pretrained level with a fresh account.
@@ -29,11 +32,11 @@ So do the ✔ and ✖ counts on each leaf, and the results list. The **Dataset**
 
 ## Getting the tree you want
 
-**You expected a deeper tree but got one question.** <span class="status unverified">Not yet tested</span>
-AI Studio tries several depths and keeps the one that gets the most test records right. When every depth scores the same, it keeps the one-question tree. Change the test records so a deeper tree does better. See [Why your tree looks the way it does](reference/why-your-tree.md).
+**You expected a deeper tree but got one question.** <span class="status tested">Tested</span>
+AI Studio tries several depths and keeps the one that gets the most test records right. When every depth scores the same, it keeps the one-question tree, even if the training records support a second question. Add test records that only the deeper tree gets right. See [Why your tree looks the way it does](reference/why-your-tree.md).
 
-**A feature with three or more categories splits in an odd way.** <span class="status unverified">Not yet tested</span>
-AI Studio groups categories in the order they first appear in the file. To control which categories go together, reorder the records.
+**A feature with three or more categories splits in an odd way.** <span class="status tested">Tested</span>
+AI Studio groups categories in the order they first appear in the file. With Sunny, Cloudy, Rainy in that order, it takes two questions to separate Cloudy; with Cloudy first, it takes one. To control which categories go together, reorder the records.
 
 **Setting Maximum tree depth added a pointless question.** <span class="status tested">Tested</span>
 A forced depth can add a question whose two answers give the same label. Check the tree after setting it, or leave the box blank.
@@ -47,7 +50,10 @@ Upload the CSV on your own test level and train it. AI Studio decides, not a spr
 To show a change to the data (add records, remove records, a new feature), build a separate dataset for each version.
 
 **The Dataset tab shows only the first 100 records.** <span class="status tested">Tested</span>
-Larger files still train, but students can't scroll to every record.
+Larger files still train, but students can't scroll to every record, and test records at the end of the file don't show there. The header says so: "150 rows (Showing first 100)".
+
+**Fill every cell.** <span class="status tested">Tested</span>
+AI Studio drops any record with an empty cell and says how many it removed ("3 rows removed because they contained empty cells."). A dropped record can change which records are the test records.
 
 **New datasets need an engineer for now.** <span class="status tested">Tested</span>
 Send the CSV and its JSON to an engineer, who adds them to the **Dataset** list. The [Dataset JSON maker](tools/dataset-json-maker.md) builds the JSON. A way to add datasets yourself in Level Builder is coming.
@@ -60,8 +66,11 @@ Choosing **None: students choose one or upload a CSV** lets you try a CSV before
 
 ## Setting up the level
 
-**Pick Decision tree.** <span class="status unverified">Not yet tested</span>
-**Trainer** can be **k-nearest neighbors**, which makes no tree. Check it's set to **Decision tree**.
+**Pick Decision tree.** <span class="status tested">Tested</span>
+A new level's **Trainer** starts as **k-nearest neighbors**, which makes no tree. Set it to **Decision tree**.
+
+**When a save fails, scroll to the bottom.** <span class="status tested">Tested</span>
+The save bar only says "There was an error - scroll to the bottom to see". The reason is at the bottom of the edit page. See "When a save is blocked" on [Level settings](level-settings.md).
 
 **Write both instruction boxes.** <span class="status tested">Tested</span>
 Each level has one box for the **Dataset** screen and one for the **Testing** screen. A blank box shows default text. See [Instructions](instructions.md).

@@ -10,7 +10,9 @@ To see your change:
 - Train a label and feature set you haven't trained on that level before, or
 - Click **Start over** (not offered on pretrained levels).
 
-Saved work also keeps its depth and its test records for a label and feature set it already trained.
+Saved work keeps its test records even for a new label and feature set, so to see a **Test on** change, click **Start over** or use a fresh account. It also keeps its depth for a label and feature set it already trained.
+
+On a level whose **Dataset** is **None**, saved work doesn't remember the dataset, so the level reopens at the dataset list.
 
 ## Before you ask anyone to test
 

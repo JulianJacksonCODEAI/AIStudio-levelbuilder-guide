@@ -31,11 +31,11 @@ AI Studio always keeps at least one record for training.
 Use the last rows when slides, a guide or a key show a specific tree or accuracy. Random test records can't match a key.
 
 !!! warning "Saved work keeps its test records"
-    A student who already trained keeps the test records they first got, even after you add records or change **Test on**. **Start over** or a fresh account picks again. <span class="status unverified">Not yet tested</span>
+    A student who already trained keeps the test records they first got, even after you change **Test on**, and even when they train a new label or feature set. **Start over** or a fresh account picks again. <span class="status tested">Tested</span>
 
 ## Where students see them <span class="status tested">Tested</span>
 
-- The **Dataset** tab lists every record, test records included.
+- The **Dataset** tab lists every record, test records included, up to the first 100. After training, each test record has a thin grey bar by its number.
 - The results (**Scorecard**) list only the test records.
 - **Accuracy** counts only the test records.
 

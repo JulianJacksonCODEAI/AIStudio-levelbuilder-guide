@@ -21,7 +21,7 @@ Everything below is in the **Mode** section of the level's edit page. Field name
 
 | Field | What it does |
 |---|---|
-| **Trainer** | Choose **Decision tree**. **k-nearest neighbors** makes no tree. |
+| **Trainer** | Choose **Decision tree**. A new level starts on **k-nearest neighbors**, which makes no tree. |
 | **Maximum tree depth** | Leave blank and AI Studio picks the most accurate depth. A set depth can add a question whose two answers give the same label, so check the tree. |
 | **Required accuracy (%)** | Students can't continue until their tree reaches this accuracy. Leave blank for no requirement. |
 | **Test on** | **A percentage of the rows** or **A number of rows**, with the amount in **Number of rows to test on**. Blank means 10 percent. One record always stays for training. See [Test records](test-records.md). |
@@ -30,25 +30,22 @@ Everything below is in the **Mode** section of the level's edit page. Field name
 | **Disable clicking and highlighting columns in the data table** | Students can't click a field to see its details. |
 | **Reserve the last rows for testing instead of random rows** | Tests on the last records in the file, so every student gets the same tree and accuracy. |
 
-## What Level Builder checks when you save
+## When a save is blocked <span class="status tested">Tested</span>
 
-If a setting breaks a rule, Level Builder won't save and shows one of these messages <span class="status unverified">Not yet tested</span>:
+The edit page stops most mistakes before you save (see the next section). These are the ones you can still make:
 
-| You did this | Level Builder says |
+| You did this | What you see |
 |---|---|
-| Set a label, features or ID column with no dataset | "must select a dataset to choose, lock, or pretrain on its columns." |
-| Made the ID column the label or a feature | "cannot use the id column as the label or a feature." |
-| Turned on **Pretrain the model** without a label and features | "must choose a label and features when pretrained." |
-| Turned on **Pretrain the model** without both locks | "must lock the label and features when pretrained." |
-| Turned on **Pretrain the model** without reserving the last rows | "must test on the last rows when pretrained." |
-| Turned on **Pretrain the model** with a required accuracy | "cannot require an accuracy when pretrained." |
-| Required an accuracy while hiding training and testing | "cannot require an accuracy when the testing view is hidden." |
-| Typed an accuracy outside 0 to 100 | "must have a required accuracy from 0 to 100." |
-| Typed a test amount that isn't a whole number of at least 1, or a percent between 0 and 100 | "must test on a whole number of rows of at least 1, or a percentage of rows above 0 and below 100." |
+| Made the **ID column** the label or a feature | Under the field: 'Students cannot choose "[field]" in this dataset.' After you save, the save bar says "There was an error - scroll to the bottom to see", and the bottom of the page says "Couldn't create level: mode: cannot use the id column as the label or a feature." |
+| Turned on **Pretrain the model** with no features | The save doesn't go through: "Choose a label and features to train the model on." Under **Features**: "Choose the features to lock." |
+| Typed a **Required accuracy** over 100 | "Value must be less than or equal to 100." |
+| Set **Test on** to a number of rows that isn't a whole number of at least 1 | "Enter a whole number of at least 1." |
+| Set **Test on** to a percentage that isn't above 0 and below 100 | "Enter a number above 0 and below 100." |
 
-## What the edit page changes for you <span class="status unverified">Not yet tested</span>
+## What the edit page changes for you <span class="status tested">Tested</span>
 
-- Ticking **Pretrain the model** ticks both locks and **Reserve the last rows for testing**, and clears **Required accuracy** and **Hide training and testing**. Unticking it puts back what you had.
-- Ticking **Hide training and testing** clears **Required accuracy**, **Maximum tree depth** and **Test on**.
+- With **Dataset** set to **None**, **Label**, **Features**, **ID column**, **Pretrain the model** and the locks are greyed out.
+- Ticking **Pretrain the model** ticks both locks and **Reserve the last rows for testing**, fills in **Label** with the dataset's default, clears and greys out **Required accuracy**, and greys out **Hide training and testing**. Unticking it puts back what you had.
+- Ticking **Hide training and testing** clears and greys out **Required accuracy**, **Maximum tree depth**, **Test on** and **Hide the save model step**.
 - Choosing a different **Dataset** clears **Label**, **Features** and **ID column**.
 - Changing **Trainer** clears **Maximum tree depth**.
