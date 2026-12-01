@@ -1,7 +1,7 @@
 /*
-  The four AI Studio tools: settings builder, test-record calculator,
-  tree preview and dataset JSON maker. Each one fills its own container
-  (by id) on its page. Everything runs in the reader's browser.
+  The two AI Studio tools: the settings builder and the dataset JSON maker.
+  Each one fills the <div data-aist-tool="..."> on its page. Everything runs
+  in the reader's browser.
 
   Rules come from the code-dot-org repository, read 2026-11-30:
   dashboard/app/models/levels/ailab.rb (save rules and messages) and
@@ -56,7 +56,7 @@
   }
 
   function table(head, rows) {
-    return '<div class="aist-scroll"><table><thead><tr>' + head.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") +
+    return '<div class="aist-scroll"><table class="aist-table"><thead><tr>' + head.map(function (h) { return '<th scope="col">' + esc(h) + "</th>"; }).join("") +
       "</tr></thead><tbody>" + rows.map(function (r) {
         return "<tr>" + r.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>";
       }).join("") + "</tbody></table></div>";
@@ -136,7 +136,7 @@
   }
 
   function readCsv(text) {
-    var data = window.AilabTree.parseCsv(text);
+    var data = window.AilabCsv.parseCsv(text);
     if (!data.length) { return null; }
     return { head: data[0].map(function (h) { return h.trim(); }), rows: data.slice(1) };
   }
@@ -496,223 +496,6 @@
     render();
   }
 
-  /* ---------- Test-record calculator ---------- */
-
-  function initCalc(root) {
-    var f = {};
-    ["records", "unit", "amount", "last", "out"].forEach(function (k) { f[k] = nextId("tc-" + k); });
-    root.innerHTML =
-      '<form class="aist-form" aria-label="Test-record calculator" novalidate><fieldset><legend>Dataset and level setting</legend>' +
-      '<div class="aist-row">' +
-      '<div class="aist-field"><label for="' + f.records + '">Records in the dataset</label>' +
-      '<input id="' + f.records + '" type="number" min="1" step="1" inputmode="numeric" value="30"></div>' +
-      '<div class="aist-field"><label for="' + f.unit + '">Test on</label>' +
-      '<select id="' + f.unit + '"><option value="percent">Percent of records</option><option value="count">Number of records</option></select></div>' +
-      '<div class="aist-field"><label for="' + f.amount + '">Amount</label>' +
-      '<p class="aist-hint" id="' + f.amount + '-h">Blank means 10 percent.</p>' +
-      '<input id="' + f.amount + '" type="number" min="0" step="any" inputmode="decimal" aria-describedby="' + f.amount + '-h"></div>' +
-      "</div>" +
-      '<div class="aist-check"><input type="checkbox" id="' + f.last + '" checked><label for="' + f.last + '">Reserve the last rows for testing instead of random rows</label></div>' +
-      "</fieldset></form>" +
-      '<div class="aist-out" id="' + f.out + '" aria-live="polite"></div>';
-
-    var $ = function (k) { return root.querySelector("#" + f[k]); };
-
-    function render() {
-      var n = Math.floor(Number($("records").value));
-      var unit = $("unit").value, raw = $("amount").value.trim();
-      var amount = raw === "" ? 10 : Number(raw), usedUnit = raw === "" ? "percent" : unit;
-      var out = $("out");
-      if (!(n >= 1)) { out.innerHTML = checkList([{ level: "error", text: "Enter how many records the dataset has." }]); return; }
-      var valid = usedUnit === "count" ? Number.isInteger(amount) && amount >= 1 : amount > 0 && amount < 100;
-      if (!valid) {
-        out.innerHTML = checkList([{ level: "error", text: "Level Builder won't save: “" + RULES.testRows + "”" }]);
-        return;
-      }
-      var t = window.AilabTree.testCount(n, usedUnit, amount), train = n - t;
-      var requested = usedUnit === "count" ? amount : Math.ceil((n * amount) / 100);
-      var math = usedUnit === "count"
-        ? plural(amount, "record") + " requested"
-        : amount + "% of " + n + " = " + Number(((n * amount) / 100).toFixed(4)) + ", rounded up to " + requested;
-      var lines = [];
-      lines.push("<p class=\"aist-big\"><strong>" + plural(t, "test record") + "</strong>, " + plural(train, "training record") + ".</p>");
-      lines.push("<p>" + esc(math) + (requested > t ? ". AI Studio keeps at least one record for training, so it tests on " + t + "." : ".") + "</p>");
-      if (n === 1) {
-        lines.push("<p>A dataset needs at least two records to have a test record.</p>");
-      } else if ($("last").checked) {
-        var first = n - t + 1;
-        lines.push("<p>Test records: <strong>" + (t === 1 ? "record " + n : "records " + first + " to " + n) + "</strong>" +
-          " (spreadsheet rows " + (first + 1) + (t === 1 ? "" : " to " + (n + 1)) + ", with the header in row 1). Every student gets these.</p>");
-      } else {
-        lines.push("<p>AI Studio picks " + plural(t, "record") + " at random the first time each student trains. They stay the same when the student retrains, until <strong>Start over</strong>.</p>");
-      }
-      if (n <= 300) {
-        var cells = "";
-        for (var i = 1; i <= n; i++) {
-          var isTest = $("last").checked && i > n - t;
-          cells += '<span class="' + (isTest ? "t" : "") + '" title="Record ' + i + (isTest ? ": test" : "") + '"></span>';
-        }
-        lines.push('<div class="aist-strip" aria-hidden="true">' + cells + "</div>");
-        lines.push('<p class="aist-hint" aria-hidden="true">' + ($("last").checked ? "Each square is a record, in file order. Filled squares are test records." : "Each square is a record. Random test records can be any of them.") + "</p>");
-      }
-      out.innerHTML = lines.join("");
-    }
-    root.querySelector("form").addEventListener("input", render);
-    root.querySelector("form").addEventListener("change", render);
-    root.querySelector("form").addEventListener("submit", function (event) { event.preventDefault(); });
-    render();
-  }
-
-  /* ---------- Tree preview ---------- */
-
-  var SAMPLE = [
-    "Animal,Hair,Feathers,Lays Eggs,Legs,Mammal",
-    "Dog,Yes,No,No,4,Yes", "Eagle,No,Yes,Yes,2,No", "Cat,Yes,No,No,4,Yes", "Salmon,No,No,Yes,0,No",
-    "Cow,Yes,No,No,4,Yes", "Frog,No,No,Yes,4,No", "Bat,Yes,No,No,2,Yes", "Duck,No,Yes,Yes,2,No",
-    "Horse,Yes,No,No,4,Yes", "Snake,No,No,Yes,0,No", "Whale,No,No,No,0,Yes", "Owl,No,Yes,Yes,2,No",
-    "Goat,Yes,No,No,4,Yes", "Turtle,No,No,Yes,4,No", "Bear,Yes,No,No,4,Yes", "Shark,No,No,No,0,No",
-    "Mouse,Yes,No,No,4,Yes", "Lizard,No,No,Yes,4,No", "Dolphin,No,No,No,0,Yes", "Penguin,No,Yes,Yes,2,No",
-    "Rabbit,Yes,No,No,4,Yes", "Platypus,Yes,No,Yes,4,Yes", "Robin,No,Yes,Yes,2,No", "Manatee,No,No,No,0,Yes"
-  ].join("\n");
-
-  function renderTree(node) {
-    function notes(list) {
-      return list.length ? '<ul class="aist-notes">' + list.map(function (x) {
-        return '<li class="' + x.level + '"><span class="aist-visually-hidden">' + LEVEL_LABELS[x.level] + ": </span>" + esc(x.text) + "</li>";
-      }).join("") + "</ul>" : "";
-    }
-    function leafHtml(n) {
-      var mix = n.mix.map(function (m) { return esc(m.label) + " " + m.count; }).join(", ");
-      return '<span class="aist-leaf">' + esc(n.label) + "</span>" +
-        ' <span class="aist-counts">' +
-        (n.right + n.wrong ? '<span class="r" aria-label="' + n.right + ' test records right">✔ ' + n.right + '</span> <span class="w" aria-label="' + n.wrong + ' test records wrong">✖ ' + n.wrong + "</span>" : "no test records") +
-        "</span>" +
-        ' <span class="aist-hint-inline">training: ' + mix + "</span>" + notes(n.notes);
-    }
-    function nodeHtml(n) {
-      if (n.leaf) { return leafHtml(n); }
-      return '<span class="aist-q">' + esc(n.feature) + "?</span>" +
-        ' <span class="aist-hint-inline">' + plural(n.testReach, "test record") + "</span>" + notes(n.notes) +
-        "<ul>" + n.branches.map(function (b) {
-          return '<li><span class="aist-branch">' + esc(b.text) + "</span>" + (b.node.leaf ? " → " : "") + nodeHtml(b.node) + "</li>";
-        }).join("") + "</ul>";
-    }
-    return '<div class="aist-tree" role="group" aria-label="Predicted tree">' + nodeHtml(node) + "</div>";
-  }
-
-  function initPreview(root) {
-    var csv = csvInputs("tp", 9);
-    var f = {};
-    ["read", "sample", "setup", "out"].forEach(function (k) { f[k] = nextId("tp-" + k); });
-    root.innerHTML =
-      '<form class="aist-form" aria-label="Tree preview" novalidate><fieldset><legend>Dataset</legend>' + csv.html +
-      '<div class="aist-row"><button type="button" class="aist-btn" id="' + f.read + '">Read the CSV</button>' +
-      '<button type="button" class="aist-btn secondary" id="' + f.sample + '">Try a sample</button></div>' +
-      '</fieldset><div id="' + f.setup + '"></div></form>' +
-      '<div class="aist-out" id="' + f.out + '"></div>';
-
-    var $ = function (id) { return root.querySelector("#" + id); };
-    var data = null, s = {};
-
-    function read() {
-      data = readCsv($(csv.ids.text).value);
-      $(f.out).innerHTML = "";
-      if (!data || !data.head.length || !data.rows.length) {
-        $(f.setup).innerHTML = checkList([{ level: "error", text: "Paste a CSV with a header line and at least one record." }]);
-        return;
-      }
-      var head = data.head, n = data.rows.length;
-      var cats = {}, numeric = {};
-      head.forEach(function (h, i) {
-        var vals = data.rows.map(function (r) { return String(r[i] == null ? "" : r[i]).trim(); }).filter(function (v) { return v !== ""; });
-        cats[h] = window.AilabTree.uniq(vals).length;
-        numeric[h] = vals.length > 0 && vals.every(window.AilabTree.isNum);
-      });
-      ["label", "depth", "unit", "amount", "go"].forEach(function (k) { s[k] = nextId("tp-" + k); });
-      var guessLabel = head[head.length - 1];
-      var rows = head.map(function (h, i) {
-        var id = nextId("tp-f"), tid = nextId("tp-t");
-        var idLike = cats[h] === n && !numeric[h];
-        return "<tr data-field=\"" + i + "\"><td><input type=\"checkbox\" id=\"" + id + "\"" + (idLike ? "" : " checked") + "> <label for=\"" + id + "\">" + esc(h) + "</label></td>" +
-          '<td><label class="aist-visually-hidden" for="' + tid + '">Type of ' + esc(h) + "</label>" +
-          '<select id="' + tid + '"><option value="categorical"' + (numeric[h] ? "" : " selected") + '>Categorical</option><option value="numerical"' + (numeric[h] ? " selected" : "") + ">Numerical</option></select></td>" +
-          "<td>" + cats[h] + "</td></tr>";
-      });
-      $(f.setup).innerHTML =
-        '<p class="aist-status">' + plural(n, "record") + ", " + plural(head.length, "field") + ".</p>" +
-        "<fieldset><legend>Label and features</legend>" +
-        '<div class="aist-field"><label for="' + s.label + '">Label (Predict)</label><select id="' + s.label + '">' +
-        head.map(function (h) { return "<option" + (h === guessLabel ? " selected" : "") + ">" + esc(h) + "</option>"; }).join("") + "</select></div>" +
-        '<p class="aist-hint">Tick the features (Using). Ties go to the feature listed first, so this uses the CSV order. Set each type to match the dataset\'s JSON: a number field can be categorical.</p>' +
-        '<div class="aist-scroll"><table><thead><tr><th>Feature</th><th>Type</th><th>Categories</th></tr></thead><tbody>' + rows.join("") + "</tbody></table></div>" +
-        "</fieldset>" +
-        "<fieldset><legend>Test records (the last records)</legend><div class=\"aist-row\">" +
-        '<div class="aist-field"><label for="' + s.unit + '">Test on</label><select id="' + s.unit + '"><option value="percent">Percent of records</option><option value="count">Number of records</option></select></div>' +
-        '<div class="aist-field"><label for="' + s.amount + '">Amount</label><p class="aist-hint" id="' + s.amount + '-h">Blank means 10 percent.</p>' +
-        '<input id="' + s.amount + '" type="number" min="0" step="any" inputmode="decimal" aria-describedby="' + s.amount + '-h"></div>' +
-        '<div class="aist-field"><label for="' + s.depth + '">Maximum tree depth</label><p class="aist-hint" id="' + s.depth + '-h">Blank means automatic.</p>' +
-        '<input id="' + s.depth + '" type="number" min="1" step="1" inputmode="numeric" aria-describedby="' + s.depth + '-h"></div>' +
-        "</div></fieldset>" +
-        '<button type="submit" class="aist-btn" id="' + s.go + '">Preview the tree</button>';
-      syncLabel();
-    }
-
-    function syncLabel() {
-      var label = $(s.label).value;
-      root.querySelectorAll("tr[data-field]").forEach(function (tr) {
-        var h = data.head[Number(tr.getAttribute("data-field"))];
-        var box = tr.querySelector("input[type=checkbox]");
-        var isLabel = h === label;
-        box.disabled = isLabel;
-        tr.classList.toggle("is-off", isLabel);
-        if (isLabel) { box.checked = false; }
-      });
-    }
-
-    function run() {
-      if (!data) { return; }
-      var label = $(s.label).value, feats = [], types = {};
-      root.querySelectorAll("tr[data-field]").forEach(function (tr) {
-        var h = data.head[Number(tr.getAttribute("data-field"))];
-        types[h] = tr.querySelector("select").value;
-        if (tr.querySelector("input[type=checkbox]").checked && h !== label) { feats.push(h); }
-      });
-      var out = $(f.out);
-      if (!feats.length) { out.innerHTML = checkList([{ level: "error", text: "Tick at least one feature." }]); return; }
-      var raw = $(s.amount).value.trim(), unit = raw === "" ? "percent" : $(s.unit).value, amount = raw === "" ? 10 : Number(raw);
-      var okAmount = unit === "count" ? Number.isInteger(amount) && amount >= 1 : amount > 0 && amount < 100;
-      if (!okAmount) { out.innerHTML = checkList([{ level: "error", text: "Level Builder won't save: “" + RULES.testRows + "”" }]); return; }
-      var depthRaw = $(s.depth).value.trim(), depth = depthRaw === "" ? null : Number(depthRaw);
-      if (depth !== null && !(Number.isInteger(depth) && depth >= 1)) { out.innerHTML = checkList([{ level: "error", text: "The maximum tree depth must be a whole number of at least 1." }]); return; }
-
-      var r = window.AilabTree.preview({ head: data.head, rows: data.rows, label: label, features: feats, types: types, testUnit: unit, testAmount: amount, maxDepth: depth });
-      var html = '<p><span class="status unverified">Prediction</span> AI Studio decides. Train it in AI Studio before a lesson relies on it.</p>';
-      html += "<p>" + plural(r.records, "record") + ": " + r.training + " training, " + r.testing + " test" +
-        (r.testing ? " (" + (r.testing === 1 ? "record " + r.records : "records " + r.firstTest + " to " + r.records) + ")" : "") +
-        ". Predict <strong>" + esc(r.label) + "</strong> using " + esc(r.used.join(", ")) + ".</p>";
-      if (r.testing) {
-        html += '<p class="aist-big">Accuracy <strong>' + pct(r.right, r.testing) + "</strong> (" + r.right + " of " + r.testing + " test records right), depth " + r.depth + ".</p>";
-      }
-      html += checkList(r.warnings);
-      html += '<h2 class="aist-h">Depths tried</h2>' + table(["Depth limit", "Test records right", "Kept"], r.runs.map(function (x) {
-        return [String(x.depth), x.right + " of " + r.testing, x.kept ? "✔ kept" : ""];
-      }));
-      html += '<h2 class="aist-h">Tree</h2>' + renderTree(r.tree);
-      if (r.results.length) {
-        html += '<h2 class="aist-h">Test records</h2>' + table(["Record"].concat(r.used, ["AI predicts", "Label", "Result"]), r.results.map(function (x) {
-          return [String(x.n)].concat(x.values.map(esc), [esc(x.predicted), esc(x.label), x.ok ? '<span class="r">✔ Right</span>' : '<span class="w">✖ Wrong</span>']);
-        }));
-      }
-      out.innerHTML = html;
-    }
-
-    wireFile(root, csv.ids, read);
-    $(f.read).addEventListener("click", read);
-    $(f.sample).addEventListener("click", function () { $(csv.ids.text).value = SAMPLE; read(); });
-    root.querySelector("form").addEventListener("change", function (event) { if (s.label && event.target.id === s.label) { syncLabel(); } });
-    root.querySelector("form").addEventListener("submit", function (event) { event.preventDefault(); run(); });
-  }
-
   /* ---------- Dataset JSON maker ---------- */
 
   function initJson(root) {
@@ -756,8 +539,8 @@
       var rows = data.head.map(function (h, i) {
         var vals = data.rows.map(function (r) { return String(r[i] == null ? "" : r[i]).trim(); });
         var filled = vals.filter(function (v) { return v !== ""; });
-        var numeric = filled.length > 0 && filled.every(window.AilabTree.isNum);
-        info[i] = { blanks: vals.length - filled.length, cats: window.AilabTree.uniq(filled).length, numeric: numeric, values: filled };
+        var numeric = filled.length > 0 && filled.every(window.AilabCsv.isNum);
+        info[i] = { blanks: vals.length - filled.length, cats: window.AilabCsv.uniq(filled).length, numeric: numeric, values: filled };
         var tid = nextId("dj-t"), did = nextId("dj-d"), lid = nextId("dj-l"), iid = nextId("dj-i");
         return [
           esc(h),
@@ -801,7 +584,7 @@
       if (!name) { checks.push({ level: "error", text: "Add a tile name. The manifest and the dataset manager need one." }); }
       if (data.rows.length < 2) { checks.push({ level: "error", text: "A dataset needs at least 2 records." }); }
       if (bytes >= 5 * 1024 * 1024) { checks.push({ level: "error", text: "The CSV is " + (bytes / 1048576).toFixed(1) + " MB. The dataset manager takes files under 5 MB." }); }
-      if (dupes.length) { checks.push({ level: "error", text: "Two fields share a name: " + window.AilabTree.uniq(dupes).join(", ") + "." }); }
+      if (dupes.length) { checks.push({ level: "error", text: "Two fields share a name: " + window.AilabCsv.uniq(dupes).join(", ") + "." }); }
       if (head.some(function (h) { return h === ""; })) { checks.push({ level: "error", text: "A field has no name in the header." }); }
       var ragged = data.rows.map(function (r, i) { return r.length !== head.length ? i + 1 : 0; }).filter(Boolean);
       if (ragged.length) { checks.push({ level: "error", text: "These records have a different number of cells than the header: " + ragged.slice(0, 10).join(", ") + (ragged.length > 10 ? "…" : "") + "." }); }
@@ -811,7 +594,7 @@
         var d = info[i];
         if (d.blanks) { checks.push({ level: "warn", text: fl.id + " has " + plural(d.blanks, "blank cell") + ". Fill every cell." }); }
         if (fl.type === "numerical" && !d.numeric) { checks.push({ level: "error", text: fl.id + " is numerical but has values that aren't numbers." }); }
-        if (fl.type === "categorical" && d.cats > window.AilabTree.MAX_OPTIONS && fl.id !== idField) {
+        if (fl.type === "categorical" && d.cats > window.AilabCsv.MAX_OPTIONS && fl.id !== idField) {
           checks.push({ level: "warn", text: fl.id + " has " + d.cats + " categories. Over 50, it can't be used to train." });
         }
         if (!fl.description) { checks.push({ level: "warn", text: fl.id + " has no description. Students see it in the field's details." }); }
@@ -861,12 +644,10 @@
 
   var TOOLS = [
     ["settings-builder", initSettings],
-    ["test-record-calculator", initCalc],
-    ["tree-preview", initPreview],
     ["dataset-json-maker", initJson]
   ];
   function init() {
-    if (!window.AilabTree) { return; }
+    if (!window.AilabCsv) { return; }
     TOOLS.forEach(function (t) {
       var root = document.querySelector('[data-aist-tool="' + t[0] + '"]');
       if (root && !root.hasAttribute("data-ready")) {

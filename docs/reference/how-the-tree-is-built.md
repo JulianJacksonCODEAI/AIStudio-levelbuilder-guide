@@ -1,6 +1,6 @@
 # How the tree is built <span class="status unverified">Not yet tested</span>
 
-AI Studio trains its decision trees with [ml-cart](https://github.com/mljs/decision-tree-cart) 2.1.1. This page explains the rules that decide which tree students see, so you can design a dataset that produces the tree a lesson needs. They come from the lab's code (read 2026-10-23 and 2026-11-30). The [Tree preview](../tools/tree-preview.md) follows the same rules, but AI Studio is the final word: always train the dataset in AI Studio too.
+AI Studio trains its decision trees with [ml-cart](https://github.com/mljs/decision-tree-cart) 2.1.1. This page explains the rules that decide which tree students see, so you can design a dataset that produces the tree a lesson needs. They come from the lab's code (read 2026-10-23 and 2026-11-30). AI Studio is the final word: always train the dataset in AI Studio too.
 
 ## 1. Categories become numbers
 
@@ -17,7 +17,7 @@ Every question splits at a number: "is it below 1.5?". So:
 
 At each question, AI Studio tries every feature and keeps the split that separates the labels best (the biggest drop in Gini impurity). If two features tie, the one listed first wins.
 
-The catch: ml-cart only tries a split point between two neighboring records, in sorted order, that have **different labels**. Records with the same category stay in file order. So a Yes/No feature is **skipped** at a question when the last record (in file order) with its first category and the first record with its second category have the same label, even if it's the best split. The Tree preview flags this as "skipped".
+The catch: ml-cart only tries a split point between two neighboring records, in sorted order, that have **different labels**. Records with the same category stay in file order. So a Yes/No feature is **skipped** at a question when the last record (in file order) with its first category and the first record with its second category have the same label, even if it's the best split.
 
 ## 3. When the tree stops
 

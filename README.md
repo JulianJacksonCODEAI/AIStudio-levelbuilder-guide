@@ -1,6 +1,6 @@
 # AI Studio Level Builder Guide
 
-How to build AI Studio (formerly AI Lab) decision tree levels and datasets in Code.org Level Builder, with four in-browser tools: a settings builder, a test-record calculator, a tree preview and a dataset JSON maker.
+How to build AI Studio (formerly AI Lab) decision tree levels and datasets in Code.org Level Builder, with two in-browser tools: a settings builder and a dataset JSON maker.
 
 Live site: https://julianjacksoncodeai.github.io/AIStudio-levelbuilder-guide/
 
@@ -39,8 +39,10 @@ Run the privacy check locally with `python scripts/privacy_scan.py`.
 
 | File | What it holds |
 |---|---|
-| `docs/javascripts/ailab-tree.js` | The tree engine: a copy of AI Studio's decision tree trainer (ml-cart 2.1.1 as AI Studio calls it). Ported from the curriculum team's `simulate.js`; checked against it on three course datasets on 2026-11-30 (same depths, trees and accuracy). |
-| `docs/javascripts/ailab-tools.js` | The four tools. Each fills the `<div data-aist-tool="…">` on its page. The save rules and messages copy `dashboard/app/models/levels/ailab.rb`. |
+| `docs/javascripts/ailab-csv.js` | CSV reading for the dataset JSON maker, plus AI Studio's 50-category limit. |
+| `docs/javascripts/ailab-tools.js` | The two tools. Each fills the `<div data-aist-tool="…">` on its page. The save rules and messages copy `dashboard/app/models/levels/ailab.rb`. |
 | `docs/stylesheets/tools.css` | Tool styles, light and dark. |
 
-When AI Studio's trainer or save rules change, update these files and the matching guide pages, then change the `?v=` dates in `zensical.toml`.
+When AI Studio's save rules or dataset format change, update these files and the matching guide pages, then change the `?v=` dates in `zensical.toml`.
+
+To check a dataset's tree, upload the CSV on a test level in AI Studio (see the Datasets page). The guide no longer has its own tree preview or test-record calculator: AI Studio's **Test on** setting and **Upload CSV** do those jobs.

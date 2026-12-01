@@ -1,6 +1,6 @@
 # Test records
 
-AI Studio holds some records back from training and grades the tree on them. These **test records** decide the accuracy, the ✔ and ✖ counts on each leaf, and how deep the tree grows. The **[Test-record calculator](tools/test-record-calculator.md)** shows which records they are.
+AI Studio holds some records back from training and grades the tree on them. These **test records** decide the accuracy, the ✔ and ✖ counts on each leaf, and how deep the tree grows.
 
 ## How many <span class="status tested">Tested</span>
 
@@ -47,4 +47,4 @@ With random test records, each student gets their own set. Since 2026-11-18 a st
 - Put the test records last in the CSV.
 - Every test record's categories should also appear in the training records. **Make a prediction** only offers categories found in the training records <span class="status tested">Tested</span>.
 - When you make versions of a dataset to show a change (add records, remove records, a new feature), keep the same test records, in the same order, at the end of every version. Then a change in accuracy comes from the change, not from new test records.
-- Use the **[Tree preview](tools/tree-preview.md)** to check that the test records make AI Studio pick the tree you want. See [How the tree is built](reference/how-the-tree-is-built.md).
+- Upload the CSV on a test level to check that the test records make AI Studio pick the tree you want. See [Datasets](datasets.md) for how, and [How the tree is built](reference/how-the-tree-is-built.md) for why.

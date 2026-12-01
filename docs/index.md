@@ -31,7 +31,7 @@ Exact button and setting names keep the screen's wording, for example **Reserve 
 ## Start here
 
 - New to AI Studio levels? Read **[Make a level](make-a-level.md)**, then **[Level settings](level-settings.md)**.
-- Planning a dataset? Read **[Datasets](datasets.md)** and **[How the tree is built](reference/how-the-tree-is-built.md)**, then check it with the **[Tree preview](tools/tree-preview.md)**.
+- Planning a dataset? Read **[Datasets](datasets.md)** and **[How the tree is built](reference/how-the-tree-is-built.md)**, then upload the CSV on a test level to see its tree.
 - Need every student to see the same tree and accuracy? See **[Test records](test-records.md)**.
 - Level shows an old tree after you changed it? See **[Test your level](test-your-level.md)**.
 
@@ -42,8 +42,6 @@ These run in your browser. Nothing you paste leaves your computer.
 | Tool | Use it to |
 |---|---|
 | [Settings builder](tools/settings-builder.md) | Pick level settings and get the Level Builder fields and `mode` JSON, with every rule checked as you go. |
-| [Test-record calculator](tools/test-record-calculator.md) | See how many records AI Studio tests on and which ones they are. |
-| [Tree preview](tools/tree-preview.md) | Paste a CSV and see the tree AI Studio should build. A prediction: AI Studio decides. |
 | [Dataset JSON maker](tools/dataset-json-maker.md) | Turn a CSV into the metadata JSON and manifest entry a dataset needs. |
 
 ## Questions

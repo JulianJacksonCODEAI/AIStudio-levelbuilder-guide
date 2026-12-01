@@ -6,8 +6,8 @@ edit_uri = "edit/main/docs/"
 repo_url = "https://github.com/JulianJacksonCODEAI/AIStudio-levelbuilder-guide"
 repo_name = "AIStudio-levelbuilder-guide"
 # Change the ?v= date whenever extra.css, tools.css or a script changes, so browsers fetch the new copy.
-extra_css = ["stylesheets/extra.css?v=2026-11-30.3", "stylesheets/tools.css?v=2026-11-30.3"]
-extra_javascript = ["javascripts/ailab-tree.js?v=2026-11-30.3", "javascripts/ailab-tools.js?v=2026-11-30.3"]
+extra_css = ["stylesheets/extra.css?v=2026-12-01.1", "stylesheets/tools.css?v=2026-12-01.1"]
+extra_javascript = ["javascripts/ailab-csv.js?v=2026-12-01.1", "javascripts/ailab-tools.js?v=2026-12-01.1"]
 nav = [
   { "Home" = "index.md" },
   { "How-to" = [
@@ -20,8 +20,6 @@ nav = [
   ] },
   { "Tools" = [
     { "Settings builder" = "tools/settings-builder.md" },
-    { "Test-record calculator" = "tools/test-record-calculator.md" },
-    { "Tree preview" = "tools/tree-preview.md" },
     { "Dataset JSON maker" = "tools/dataset-json-maker.md" },
   ] },
   { "Reference" = [
