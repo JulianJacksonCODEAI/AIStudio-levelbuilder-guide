@@ -1,82 +1,46 @@
 # Datasets
 
-A dataset is two files with the same name (its **id**): a CSV of the records and a JSON file that describes them. A tile picture (`<id>.jpg`) is optional. Levels can only use datasets that are already in AI Studio's list.
+A dataset is a CSV of records plus a JSON file that describes it. Levels can only use datasets that are already in the **Dataset** list on the edit page.
 
 ## The CSV
 
-- One header line, then one record per line. UTF-8, no formulas, no blank lines.
-- Every record has a value in every field. How AI Studio handles a blank cell isn't confirmed.
-- The **Dataset** tab shows the first 100 records. Larger files still train, but students can't see every record. <span class="status tested">Tested</span>
-- A categorical field with more than 50 categories is treated as unusable for training.
-- Put test records last if levels will use **Reserve the last rows for testing**. See [Test records](test-records.md).
-- Name features in plain words, with units in the name ("Price ($)"). Students see the field names exactly as written.
+- One header line, then one record per line. No formulas, no blank lines.
+- Fill every cell. How AI Studio trains on a blank cell isn't confirmed.
+- The **Dataset** tab shows the first 100 records. Larger files still train. <span class="status tested">Tested</span>
+- A categorical field with more than 50 categories can't be used to train.
+- Put test records last if the level will reserve the last rows for testing. See [Test records](test-records.md).
+- Name fields in plain words, with units in the name ("Price ($)"). Students see the names exactly as written.
 
-## The metadata JSON
+## The JSON
 
-The **[Dataset JSON maker](tools/dataset-json-maker.md)** builds this file from a CSV.
+The [Dataset JSON maker](tools/dataset-json-maker.md) builds it from your CSV. It holds:
 
-```json
-{
-  "name": "zoo",
-  "card": {
-    "description": "What the records are and where they come from.",
-    "source": "Who collected them, with a link if public.",
-    "lastUpdated": "2026",
-    "context": {
-      "createdBy": "Who made the dataset",
-      "potentialUses": "What students could predict with it.",
-      "potentialMisuses": "What it shouldn't be used for, and why."
-    }
-  },
-  "defaultLabelColumn": "Venomous",
-  "defaultIdColumn": "Animal Name",
-  "fields": [
-    {"id": "Animal Name", "type": "categorical", "description": "What is the animal's name?"},
-    {"id": "Hair", "type": "categorical", "description": "Does the animal have hair?"},
-    {"id": "Legs", "type": "numerical", "description": "How many legs does the animal have?"}
-  ]
-}
-```
+- **About this data:** a description, the source, when it was last updated, who made it, what it could be used for and what it shouldn't be used for. Students read this text, so write it at their reading level.
+- **Each field:** its exact header name, whether it's categorical or numerical, and a description written as a question ("Does the animal have hair?").
+- **A default label and a default ID field**, both optional.
 
-| Key | Notes |
-|---|---|
-| `name` | Usually the dataset id. Without it, the **About this data** panel shows no description or uses. |
-| `card` | `description` and `source`, plus `context` with `potentialUses` and `potentialMisuses`. Students read this text, so write it at their reading level. |
-| `fields` | One entry for every field in the CSV, in any order, each with `id` (exactly the CSV header), `type` and `description`. |
-| `type` | `categorical` or `numerical`. A number field like "Number of Legs" can be either. Categorical splits by category; numerical splits at a number. See [How the tree is built](reference/how-the-tree-is-built.md). |
-| `defaultLabelColumn` | Optional. The label a level locks when it locks the label without naming one. |
-| `defaultIdColumn` | Optional. The field that names each record in the table and cards. |
+A number field like "Number of Legs" can be categorical or numerical. Categorical splits by category; numerical splits at a number. A numerical label makes the tree predict numbers, which counts a prediction as right when it's within 5 percent of the label's range. Use a categorical label for most lessons.
 
-A numerical **label** makes a regression tree that predicts a number. A prediction then counts as correct when it's within 5 percent of the label's range. Use a categorical label for classification lessons.
+## Testing a CSV before it's in AI Studio <span class="status tested">Tested</span>
 
-## Getting a dataset into AI Studio today <span class="status tested">Tested</span>
+1. On your own test level, set **Dataset** to **None: students choose one or upload a CSV** and save.
+2. Open the level as a student and click **Upload CSV**.
+3. Pick the label and features, train, and check the tree.
 
-An engineer adds it with a pull request. Send them:
+An uploaded CSV has no JSON, so field types are guessed and there are no descriptions. Set the real dataset before anyone else uses the level.
 
-1. The CSV and the metadata JSON, both named with the dataset id (`<id>.csv`, `<id>.json`).
-2. The name to show on the dataset tile, if students will pick from the list.
-3. The tile picture, if any.
-4. Whether it's a replacement for a dataset that's already in AI Studio, and which one.
+## Getting a dataset into AI Studio <span class="status tested">Tested</span>
 
-The engineer adds the files to `apps/static/skins/ailab/datasets/` and an entry to the dataset manifest, with the record count. A test checks that the count matches the CSV.
+An engineer adds it. Send them:
+
+1. The CSV and its JSON, both named with the dataset's id (for example `zoo-animals.csv` and `zoo-animals.json`).
+2. The name students should see in the **Dataset** list.
+3. A tile picture, if any.
+4. Whether it replaces a dataset that's already in AI Studio, and which one.
 
 !!! warning "Replacing a dataset changes every level that uses it"
-    A dataset is shared by every level that names its id, including levels in the older AI Lab. Students who already trained keep their saved test records if every saved record number still exists, even when those are no longer the last records. To change one lesson's data without touching another, ask for a new id.
+    Every level that uses a dataset gets the new version. To change one lesson's data without touching another, ask for a dataset with a new id.
 
-## Testing a CSV before the pull request <span class="status tested">Tested</span>
+## Coming: adding datasets yourself <span class="status no">Not available</span>
 
-1. On your own test level, set **Dataset** to **None: students choose one or upload a CSV**.
-2. Open the level as a student and click **Upload CSV**.
-3. Train and check the tree. Uploaded data has no metadata, so field types are guessed and there are no descriptions.
-
-This setup is for development only. Set the real dataset before students use the level.
-
-## Coming: a dataset manager in Level Builder <span class="status no">Not available</span>
-
-On 2026-11-30 AI Studio merged the first step toward letting levelbuilders save, edit and delete datasets themselves, without an engineer's pull request. So far it only stores the files; there is no screen yet. The rules it checks so far:
-
-- A dataset needs an id, a name and at least 2 records.
-- The CSV must be under 5 MB.
-- The metadata must be a JSON object, and its fields must match the CSV header.
-
-The [Dataset JSON maker](tools/dataset-json-maker.md) checks these too.
+Level Builder is getting a way to save, edit and delete datasets without an engineer. When it arrives it will check that each dataset has an id and a name, at least 2 records, a CSV under 5 MB, and JSON fields that match the CSV header. The Dataset JSON maker checks these already.
