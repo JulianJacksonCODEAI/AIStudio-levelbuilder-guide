@@ -17,7 +17,6 @@ Everything here is something you can see or click in Level Builder or AI Studio.
 | Label | Meaning |
 |---|---|
 | <span class="status tested">Tested</span> | Tried in Level Builder or as a student, and it did what the page says. |
-| <span class="status untested">Check by hand</span> | Seen, but the exact screen or button name wasn't recorded. |
 | <span class="status unverified">Not yet tested</span> | Expected from how AI Studio works, but not tried yet. Try it on your own test level first. |
 | <span class="status no">Not available</span> | Not in AI Studio yet. |
 

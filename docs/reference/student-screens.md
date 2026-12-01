@@ -16,7 +16,7 @@ What students see in an AI Studio decision tree level, with the screen's exact n
 | **Filter** | FILTER BY COLUMN: pick a field, tick categories, then **Done (n)**. The filter shows as a chip ("Hair: Yes ×"). **Clear filter** removes it. |
 | Sort button on each field heading | Sorts the records by that field. |
 | Clicking a field | Opens **COLUMN ANALYSIS**: the field's description, **Type**, **Values**, **Most Common**, **Least Common** and a **Distribution** chart. Off when the level disables clicking columns. |
-| Records | Every record shows, test records included, up to the first 100. Test records are marked. <span class="status unverified">Not yet tested</span> |
+| Records | Every record shows, test records included, up to the first 100 (the header then says "150 rows (Showing first 100)"). After training, each test record has a thin grey bar by its number, and a **Test rows** key appears in the header. <span class="status tested">Tested</span> |
 
 ## Train panel <span class="status tested">Tested</span>
 
@@ -30,7 +30,7 @@ What students see in an AI Studio decision tree level, with the screen's exact n
 |---|---|
 | Header | "Predict **label** based on **features**", the **Accuracy** badge (test records only) and **All results**. |
 | Tree | Each question shows the feature and how many test records reach it. Branches show categories. Each leaf shows the label, a green ✔ count and a red ✖ count of test records. Zoom in, zoom out and fit buttons, plus a mini map. |
-| Clicking a question | Lists the records that reach it. <span class="status unverified">Not yet tested</span> |
+| Clicking a question | Opens a window named for the question ("Weather?") with **Test rows** and **Training rows** tabs, listing the records that reach it, plus **Filter**, **Expand columns** and **Back to Testing**. <span class="status tested">Tested</span> |
 | **Make a prediction** | One dropdown per feature, **Predict** and **Random**. Shows "AI predicts **category**" with numbered path steps, lights up the path on the tree, and has **Replay**. Dropdowns only offer categories from the training records. |
 
 ## Results <span class="status tested">Tested</span>
@@ -40,9 +40,11 @@ What students see in an AI Studio decision tree level, with the screen's exact n
 - **All results** lists every tree trained this session ("Predict X based on A, B") with its accuracy, so students can compare.
 - **Back to Testing** returns to the tree.
 
-## Backpack <span class="status unverified">Not yet tested</span>
+## Saving the tree as a picture <span class="status tested">Tested</span>
 
-Students can save the tree as a picture to their **Backpack** and use it in other labs. Not offered when signed out.
+The camera button above the zoom buttons is **Save image**. It offers **Save to device** and **Save to Backpack**. The **Backpack** tab on the left lists saved files, so students can use the picture in other labs.
+
+**Save to Backpack** isn't offered when signed out. <span class="status unverified">Not yet tested</span>
 
 ## Not in AI Studio yet <span class="status no">Not available</span>
 
