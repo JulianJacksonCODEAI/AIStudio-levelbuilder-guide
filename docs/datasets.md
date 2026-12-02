@@ -5,7 +5,7 @@ A dataset is a CSV of records plus a JSON file that describes it. Levels can onl
 ## The CSV
 
 - One header line, then one record per line. No formulas, no blank lines.
-- Fill every cell. How AI Studio trains on a blank cell isn't confirmed.
+- Fill every cell. A record with an empty cell is dropped when the CSV loads. <span class="status tested">Tested</span>
 - The **Dataset** tab shows the first 100 records. Larger files still train. <span class="status tested">Tested</span>
 - A categorical field with more than 50 categories can't be used to train.
 - Put test records last if the level will reserve the last rows for testing. See [Test records](test-records.md).

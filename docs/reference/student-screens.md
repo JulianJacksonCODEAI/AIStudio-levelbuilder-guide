@@ -2,6 +2,17 @@
 
 What students see in an AI Studio decision tree level, with the screen's exact names. Use these names in bold in instructions and slides. AI Studio follows the student's light or dark theme.
 
+<details class="info" markdown>
+<summary>How to read the status labels</summary>
+
+| Label | Meaning |
+|---|---|
+| <span class="status tested">Tested</span> | Tried in Level Builder or as a student, and it did what the page says. |
+| <span class="status unverified">Not yet tested</span> | Expected from how AI Studio works, but not tried yet. Try it on your own test level first. |
+| <span class="status no">Not available</span> | Not in AI Studio yet. |
+
+</details>
+
 ## Layout <span class="status tested">Tested</span>
 
 - The **Instructions** panel on the left, with the instructions for the current tab, and a **Backpack** tab beside it.

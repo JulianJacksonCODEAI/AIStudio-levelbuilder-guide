@@ -2,6 +2,17 @@
 
 What AI Studio can't do yet, so you can plan around it.
 
+<details class="info" markdown>
+<summary>How to read the status labels</summary>
+
+| Label | Meaning |
+|---|---|
+| <span class="status tested">Tested</span> | Tried in Level Builder or as a student, and it did what the page says. |
+| <span class="status unverified">Not yet tested</span> | Expected from how AI Studio works, but not tried yet. Try it on your own test level first. |
+| <span class="status no">Not available</span> | Not in AI Studio yet. |
+
+</details>
+
 | Limit | Status |
 |---|---|
 | Students can't edit, add, delete or relabel records. Build a separate dataset for each version a lesson needs. | <span class="status tested">Tested</span> |

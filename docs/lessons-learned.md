@@ -2,6 +2,17 @@
 
 What the curriculum team ran into while building AI Studio levels and datasets, and what to do about each one. Each lesson links to the page with the details.
 
+<details class="info" markdown>
+<summary>How to read the status labels</summary>
+
+| Label | Meaning |
+|---|---|
+| <span class="status tested">Tested</span> | Tried in Level Builder or as a student, and it did what the page says. |
+| <span class="status unverified">Not yet tested</span> | Expected from how AI Studio works, but not tried yet. Try it on your own test level first. |
+| <span class="status no">Not available</span> | Not in AI Studio yet. |
+
+</details>
+
 ## Checking your changes
 
 **You changed a level, but it still shows the old tree.** <span class="status tested">Tested</span>
