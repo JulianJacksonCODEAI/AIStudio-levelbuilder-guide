@@ -12,13 +12,16 @@ Everything here is something you can see or click in Level Builder or AI Studio.
 - Writing a dataset's JSON? The **[Dataset JSON maker](tools/dataset-json-maker.md)** builds it from your CSV, in your browser.
 - Level shows an old tree after you changed it? See **[Test your level](test-your-level.md)**.
 
-## How to read the status labels
+<details class="info" markdown>
+<summary>How to read the status labels</summary>
 
 | Label | Meaning |
 |---|---|
 | <span class="status tested">Tested</span> | Tried in Level Builder or as a student, and it did what the page says. |
 | <span class="status unverified">Not yet tested</span> | Expected from how AI Studio works, but not tried yet. Try it on your own test level first. |
 | <span class="status no">Not available</span> | Not in AI Studio yet. |
+
+</details>
 
 ## Words this guide uses
 

@@ -30,9 +30,10 @@ Everything below is in the **Mode** section of the level's edit page. Field name
 | **Disable clicking and highlighting columns in the data table** | Students can't click a field to see its details. |
 | **Reserve the last rows for testing instead of random rows** | Tests on the last records in the file, so every student gets the same tree and accuracy. |
 
-## When a save is blocked <span class="status tested">Tested</span>
+<details class="info" markdown>
+<summary>When a save is blocked <span class="status tested">Tested</span></summary>
 
-The edit page stops most mistakes before you save (see the next section). These are the ones you can still make:
+The edit page stops most mistakes before you save (see "What the edit page changes for you" below). These are the ones you can still make:
 
 | You did this | What you see |
 |---|---|
@@ -42,10 +43,15 @@ The edit page stops most mistakes before you save (see the next section). These 
 | Set **Test on** to a number of rows that isn't a whole number of at least 1 | "Enter a whole number of at least 1." |
 | Set **Test on** to a percentage that isn't above 0 and below 100 | "Enter a number above 0 and below 100." |
 
-## What the edit page changes for you <span class="status tested">Tested</span>
+</details>
+
+<details class="info" markdown>
+<summary>What the edit page changes for you <span class="status tested">Tested</span></summary>
 
 - With **Dataset** set to **None**, **Label**, **Features**, **ID column**, **Pretrain the model** and the locks are greyed out.
 - Ticking **Pretrain the model** ticks both locks and **Reserve the last rows for testing**, fills in **Label** with the dataset's default, clears and greys out **Required accuracy**, and greys out **Hide training and testing**. Unticking it puts back what you had.
 - Ticking **Hide training and testing** clears and greys out **Required accuracy**, **Maximum tree depth**, **Test on** and **Hide the save model step**.
 - Choosing a different **Dataset** clears **Label**, **Features** and **ID column**.
 - Changing **Trainer** clears **Maximum tree depth**.
+
+</details>
