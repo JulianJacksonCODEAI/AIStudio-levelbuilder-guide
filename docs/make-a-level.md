@@ -4,7 +4,7 @@
 2. Type the level's name in **Name**. <span class="status tested">Tested</span>
 3. In **[EXPERIMENTAL] Lab 2**, tick **Enable Lab 2**. **Mode** and **Dynamic Instructions** switch to AI Studio's settings right away, so you can set up the whole level before the first save. Without it, the level runs the older AI Lab. <span class="status tested">Tested</span>
 
-    ![The EXPERIMENTAL Lab 2 section of the edit page, with Enable Lab 2 ticked](images/levelbuilder/enable-lab2.png){ .screenshot }
+    ![The EXPERIMENTAL Lab 2 section of the edit page, with Enable Lab 2 ticked](images/levelbuilder/enable-lab2.png){ .screenshot width="635" height="152" }
 
 4. In **Mode**, choose the **Dataset**, then set **Trainer** to **Decision tree** under **Other Mode Configurations**. A new level starts on **k-nearest neighbors**. See [Level settings](level-settings.md) for every field. <span class="status tested">Tested</span>
 5. In **Dynamic Instructions**, fill in the **Dataset screen** and **Testing screen** boxes. See [Instructions](instructions.md).

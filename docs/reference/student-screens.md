@@ -20,7 +20,7 @@ What students see in an AI Studio decision tree level, with the screen's exact n
 
 ## Dataset tab <span class="status tested">Tested</span>
 
-![The Dataset tab: Instructions on the left, the records in a table, and the Train panel with Predict, Using and the last training result](../images/ai-studio/dataset-tab.png){ .screenshot loading=lazy }
+![The Dataset tab: Instructions on the left, the records in a table, and the Train panel with Predict, Using and the last training result](../images/ai-studio/dataset-tab.png){ .screenshot loading=lazy width="1025" height="718" }
 
 | Part | What it does |
 |---|---|
@@ -39,7 +39,7 @@ What students see in an AI Studio decision tree level, with the screen's exact n
 
 ## Testing tab <span class="status tested">Tested</span>
 
-![The Testing tab: a one-question tree with check and cross counts on each leaf, and Make a prediction showing AI predicts Yes with its path lit up](../images/ai-studio/testing-tab.png){ .screenshot loading=lazy }
+![The Testing tab: a one-question tree with check and cross counts on each leaf, and Make a prediction showing AI predicts Yes with its path lit up](../images/ai-studio/testing-tab.png){ .screenshot loading=lazy width="1025" height="718" }
 
 | Part | What it does |
 |---|---|
