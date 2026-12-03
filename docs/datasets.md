@@ -39,7 +39,7 @@ An engineer adds it. Send them:
 4. Whether it replaces a dataset that's already in AI Studio, and which one.
 
 !!! warning "Replacing a dataset changes every level that uses it"
-    Every level that uses a dataset gets the new version. To change one lesson's data without touching another, ask for a dataset with a new id.
+    Every level that uses a dataset gets the new version. To change one lesson's data without touching another, ask for a dataset with a new id. <span class="status unverified">Not yet tested</span>
 
 ## Coming: adding datasets yourself <span class="status no">Not available</span>
 

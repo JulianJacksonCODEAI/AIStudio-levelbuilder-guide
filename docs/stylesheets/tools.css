@@ -14,12 +14,6 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.aist-tool ::selection {
-  background: rgba(76, 66, 207, 0.22);
-}
-[data-md-color-scheme="slate"] .aist-tool ::selection {
-  background: rgba(172, 168, 234, 0.35);
-}
 
 /* Form */
 .md-typeset .aist-form fieldset {
@@ -63,6 +57,24 @@
 .aist-row > .aist-field {
   flex: 1 1 10rem;
 }
+/* Side-by-side fields: labels, hints and boxes each line up, whatever the hint length */
+@supports (grid-template-rows: subgrid) {
+  .aist-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    column-gap: 1.2rem;
+    row-gap: 0;
+  }
+  .aist-row > .aist-field {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0.2rem;
+  }
+  .aist-row > .aist-field > :is(input, select, textarea) {
+    grid-row: 3;
+  }
+}
 .aist-tool ::placeholder {
   color: #5F6368;
   opacity: 1;
@@ -96,6 +108,33 @@
 .aist-tool select:focus-visible,
 .aist-tool textarea:focus-visible,
 .aist-btn:focus-visible {
+  outline: 2px solid var(--md-accent-fg-color);
+  outline-offset: 2px;
+}
+/* File chooser: the button matches the form's outlined buttons */
+.aist-tool input[type="file"] {
+  font: inherit;
+  font-size: 0.7rem;
+  color: var(--md-default-fg-color--light);
+  max-inline-size: 100%;
+}
+.aist-tool input[type="file"]::file-selector-button {
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  min-block-size: 2.2rem;
+  padding: 0.35rem 0.9rem;
+  margin-inline-end: 0.75rem;
+  border-radius: 0.3rem;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: var(--md-typeset-a-color);
+  cursor: pointer;
+}
+.aist-tool input[type="file"]::file-selector-button:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.aist-tool input[type="file"]:focus-visible {
   outline: 2px solid var(--md-accent-fg-color);
   outline-offset: 2px;
 }
