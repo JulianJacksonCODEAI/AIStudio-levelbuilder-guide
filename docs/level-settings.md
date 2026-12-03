@@ -54,6 +54,8 @@ The edit page stops most mistakes before you save (see "What the edit page chang
 | Set **Test on** to a number of rows that isn't a whole number of at least 1 | "Enter a whole number of at least 1." |
 | Set **Test on** to a percentage that isn't above 0 and below 100 | "Enter a number above 0 and below 100." |
 
+![The bottom of the edit page after a blocked save: a yellow box says "Couldn't create level: mode: cannot use the id column as the label or a feature." and the save bar says "There was an error - scroll to the bottom to see"](images/levelbuilder/save-error.png){ .screenshot loading=lazy }
+
 </details>
 
 <details class="info" markdown>
