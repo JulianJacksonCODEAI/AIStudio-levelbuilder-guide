@@ -122,6 +122,74 @@
   border-radius: 6px;
 }
 
+/* Two small decision trees side by side (Why your tree); they stack on phones */
+.md-typeset .tree-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1.25rem 2rem;
+  align-items: start;
+  max-width: 42em;
+  margin: 1em 0 1.5em;
+}
+.md-typeset .tree-pair figure {
+  display: block;
+  margin: 0;
+}
+/* Side by side, the captions line up under the taller tree */
+@supports (grid-template-rows: subgrid) {
+  .md-typeset .tree-pair figure {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+}
+.md-typeset .tree-pair svg {
+  display: block;
+  width: 100%;
+  max-width: 20rem;
+  height: auto;
+}
+.md-typeset .tree-pair figcaption {
+  max-width: 20rem;
+  margin: 0.5em 0 0;
+  font-size: 0.7rem;
+  font-style: normal;
+  text-align: left;
+  color: var(--md-default-fg-color--light);
+}
+.md-typeset .tree-pair figcaption strong {
+  color: var(--md-default-fg-color);
+}
+.tree-pair .tree-line {
+  stroke: var(--md-default-fg-color--light);
+  stroke-width: 1.5;
+}
+.tree-pair .tree-q {
+  fill: color-mix(in srgb, #4C42CF 12%, var(--md-default-bg-color));
+  stroke: #4C42CF;
+  stroke-width: 1.5;
+}
+.tree-pair .tree-leaf {
+  fill: var(--md-default-bg-color);
+  stroke: var(--md-default-fg-color--light);
+  stroke-width: 1.5;
+}
+.tree-pair .tree-text {
+  fill: var(--md-default-fg-color);
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.tree-pair .tree-branch {
+  fill: var(--md-default-fg-color--light);
+  font-size: 12px;
+}
+[data-md-color-scheme="slate"] .tree-pair .tree-q {
+  fill: color-mix(in srgb, #ACA8EA 14%, var(--md-default-bg-color));
+  stroke: #ACA8EA;
+}
+
 /* Phones: info box toggles and header buttons are full-size tap targets */
 @media screen and (max-width: 600px) {
   .md-typeset details > summary {

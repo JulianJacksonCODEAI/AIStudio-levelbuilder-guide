@@ -6,7 +6,7 @@ edit_uri = "edit/main/docs/"
 repo_url = "https://github.com/JulianJacksonCODEAI/AIStudio-levelbuilder-guide"
 repo_name = "AIStudio-levelbuilder-guide"
 # Change the ?v= date whenever extra.css, tools.css or a script changes, so browsers fetch the new copy.
-extra_css = ["stylesheets/extra.css?v=2026-12-03.2", "stylesheets/tools.css?v=2026-12-03.2"]
+extra_css = ["stylesheets/extra.css?v=2026-12-03.3", "stylesheets/tools.css?v=2026-12-03.2"]
 extra_javascript = ["javascripts/ailab-csv.js?v=2026-12-03.2", "javascripts/ailab-tools.js?v=2026-12-03.2", "javascripts/open-linked-box.js?v=2026-12-03.2"]
 nav = [
   { "Home" = "index.md" },
