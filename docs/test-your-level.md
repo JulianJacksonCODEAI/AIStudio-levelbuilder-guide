@@ -1,6 +1,6 @@
-# Test your level
+# Test your level <span class="status tested">Tested</span>
 
-## Why a level can look unchanged <span class="status tested">Tested</span>
+## Why a level can look unchanged
 
 AI Studio saves each student's work on each level, you included: their label, features, tree depth, test records and past results. When they come back, it rebuilds their last tree. So after you change a level's data or settings, anyone who already opened it can still see the old tree.
 
