@@ -76,7 +76,7 @@ AI Studio drops any record with an empty cell and says how many it removed ("3 r
 Send the CSV and its JSON to an engineer, who adds them to the **Dataset** list. The [Dataset JSON maker](tools/dataset-json-maker.md) builds the JSON. A way to add datasets yourself in Level Builder is coming.
 
 **Replacing a dataset changes every level that uses it.** <span class="status unverified">Not yet tested</span>
-To change one lesson's data without touching another, ask for a dataset with a new name.
+To change one lesson's data without touching another, ask for a dataset with a new id.
 
 **Upload CSV is for your own test level only.** <span class="status tested">Tested</span>
 Choosing **None: students choose one or upload a CSV** lets you try a CSV before it's in AI Studio. Level Builder warns that it's for development only.
@@ -87,7 +87,7 @@ Choosing **None: students choose one or upload a CSV** lets you try a CSV before
 A new level's **Trainer** starts as **k-nearest neighbors**, which makes no tree. Set it to **Decision tree**.
 
 **When a save fails, scroll to the bottom.** <span class="status tested">Tested</span>
-The save bar only says "There was an error - scroll to the bottom to see". The reason is at the bottom of the edit page. See "When a save is blocked" on [Level settings](level-settings.md).
+The save bar only says "There was an error - scroll to the bottom to see". The reason is at the bottom of the edit page. See [When a save is blocked](level-settings.md#when-a-save-is-blocked).
 
 **Write both instruction boxes.** <span class="status tested">Tested</span>
 Each level has one box for the **Dataset** screen and one for the **Testing** screen. A blank box shows default text. See [Instructions](instructions.md).
