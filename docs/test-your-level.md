@@ -4,13 +4,13 @@
 
 AI Studio saves each student's work on each level, you included: their label, features, tree depth, test records and past results. When they come back, it rebuilds their last tree. So after you change a level's data or settings, anyone who already opened it can still see the old tree.
 
-To see your change, do one of these:
+To see your change, try these in order:
 
-- Open the level with a student account that has never opened it.
-- Click **Start over** (not offered on pretrained levels).
-- Train a label and feature set you haven't trained on that level before.
+1. **Start over**, the quickest. Click **Start over** and train again. It wipes your trained model and training history on that level. Pretrained levels don't have it.
+2. **A fresh account**, for pretrained levels. Open the level with a student account that has never opened it. This works on every level.
+3. **A new label and feature set**, for a quick look at new data. Train one you haven't trained on that level before. It still uses your old test records, so it won't show a **Test on** change.
 
-Saved work keeps its test records even for a new label and feature set, so to see a **Test on** change, click **Start over** or use a fresh account. It also keeps its depth for a label and feature set it already trained.
+Saved work also keeps its depth for a label and feature set it already trained.
 
 On a level whose **Dataset** is **None**, saved work doesn't remember the dataset, so the level reopens at the dataset list.
 
