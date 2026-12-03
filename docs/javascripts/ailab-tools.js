@@ -115,7 +115,7 @@
 
   function initJson(root) {
     var f = {};
-    ["csv", "csvHint", "file", "read", "readMsg", "fields", "id", "name", "image", "desc", "source", "updated", "by",
+    ["csv", "csvHint", "file", "read", "readMsg", "readChecks", "fields", "id", "name", "image", "desc", "source", "updated", "by",
       "uses", "misuses", "go", "out", "live"].forEach(function (k) { f[k] = nextId("dj-" + k); });
 
     function text(k, label, hint, area) {
@@ -135,6 +135,7 @@
       '<input type="file" id="' + f.file + '" accept=".csv,text/csv"></div>' +
       '<button type="button" class="aist-btn" id="' + f.read + '">Read the CSV</button>' +
       '<p class="aist-status" id="' + f.readMsg + '" role="status"></p>' +
+      '<div id="' + f.readChecks + '"></div>' +
       "</fieldset>" +
       "<fieldset><legend>Dataset</legend>" +
       '<div class="aist-row">' +
@@ -216,6 +217,50 @@
       if (note) { note.hidden = !isOld; }
     }
 
+    function byLevel(a, b) { return LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]; }
+
+    // Checks that need only the CSV, so Read the CSV can show them before the form is filled in.
+    // typeOf(field) and idField say how each field is used: the first guess on read, the form's choices on Make the JSON.
+    function csvChecks(typeOf, idField) {
+      var head = data.head, checks = [], rowNotes = {};
+      function fieldCheck(level, fieldName, textValue) {
+        var ids = rowIds[fieldName];
+        checks.push({ level: level, field: fieldName, rowId: ids && ids.row, text: textValue });
+        (rowNotes[fieldName] = rowNotes[fieldName] || []).push({ level: level, text: textValue.charAt(0).toUpperCase() + textValue.slice(1) });
+      }
+      var bytes = new Blob([readText]).size;
+      var dupes = head.filter(function (h, i) { return head.indexOf(h) !== i; });
+      if (data.rows.length < 2) { checks.push({ level: "error", text: "A dataset needs at least 2 records." }); }
+      if (bytes >= 5 * 1024 * 1024) { checks.push({ level: "error", text: "The CSV is " + (bytes / 1048576).toFixed(1) + " MB. Datasets must be under 5 MB." }); }
+      if (dupes.length) { checks.push({ level: "error", text: "Two fields share a name: " + window.AilabCsv.uniq(dupes).join(", ") + ". Rename one in the CSV." }); }
+      if (head.some(function (h) { return h === ""; })) { checks.push({ level: "error", text: "A field has no name in the header." }); }
+      var ragged = data.rows.map(function (r, i) { return r.length !== head.length ? i + 1 : 0; }).filter(Boolean);
+      if (ragged.length) { checks.push({ level: "error", text: "These records have a different number of cells than the header: " + ragged.slice(0, 10).join(", ") + (ragged.length > 10 ? "…" : "") + ". Records count from 1, under the header." }); }
+      window.AilabCsv.uniq(head).forEach(function (h) {
+        var d = info[h];
+        if (d.blanks) { fieldCheck("error", h, "has " + plural(d.blanks, "blank cell") + ". AI Studio drops any record with an empty cell, so fill every cell in the CSV."); }
+        if (typeOf(h) === "numerical" && !d.numeric) { fieldCheck("error", h, "is set to Numerical but has values that aren't numbers."); }
+        if (typeOf(h) === "categorical" && d.cats > window.AilabCsv.MAX_OPTIONS && h !== idField) {
+          fieldCheck("warn", h, "has " + d.cats + " categories. Over 50, it can't be used to train.");
+        }
+      });
+      if (data.rows.length > 100) { checks.push({ level: "info", text: "The Dataset tab shows only the first 100 of " + data.rows.length + " records." }); }
+      return { checks: checks, rowNotes: rowNotes };
+    }
+
+    // Each field's own notes, on its row.
+    function showRowNotes(rowNotes) {
+      Object.keys(rowIds).forEach(function (h) {
+        var list = (rowNotes[h] || []).sort(byLevel);
+        var ul = document.getElementById(rowIds[h].msg);
+        if (ul) {
+          ul.innerHTML = list.map(function (c) {
+            return '<li class="' + c.level + '"><span class="aist-visually-hidden">' + LEVEL_LABELS[c.level] + ": </span>" + esc(c.text) + "</li>";
+          }).join("");
+        }
+      });
+    }
+
     // Reads the CSV box. Returns false, and greys out the last good fields, when it can't.
     function read() {
       var value = $("csv").value;
@@ -225,6 +270,7 @@
         readMessage(sep
           ? "This CSV uses " + sep + " between fields. Save it as comma-separated values (in Google Sheets: File > Download > Comma-separated values) and paste it again."
           : value.trim() ? "This CSV needs a header line and at least one record under it." : "Paste a CSV first, or open a file.", true);
+        $("readChecks").innerHTML = "";
         markOldFields(true);
         return false;
       }
@@ -258,9 +304,11 @@
         }).join("");
       };
       var labId = nextId("dj-lab"), idId = nextId("dj-idf");
+      var typeNow = {};
       var rows = head.map(function (h) {
         var k = kept.fields[h], d = info[h];
         var type = k ? k.type : (d.numeric ? "numerical" : "categorical");
+        typeNow[h] = type;
         var rid = nextId("dj-row"), tid = nextId("dj-t"), did = nextId("dj-d"), sid = nextId("dj-s"), mid = nextId("dj-m");
         rowIds[h] = { row: rid, msg: mid };
         return '<div class="aist-fieldrow" id="' + rid + '" data-field="' + esc(h) + '">' +
@@ -289,7 +337,14 @@
         "</div>" + rows.join("") + "</fieldset>";
       markOldFields(false);
       syncReadButton();
-      readMessage("Read " + plural(n, "record") + " and " + plural(head.length, "field") + ". Fill in the fields below.", false);
+      // Show the CSV's own problems now, before anyone fills in the form.
+      var found = csvChecks(function (h) { return typeNow[h]; }, idPick || null);
+      showRowNotes(found.rowNotes);
+      var problems = found.checks.filter(function (c) { return c.level === "error"; }).length;
+      $("readChecks").innerHTML = checkList(found.checks.sort(byLevel));
+      readMessage("Read " + plural(n, "record") + " and " + plural(head.length, "field") + (problems
+        ? ". The CSV has " + plural(problems, "problem") + " to fix. Fix " + (problems === 1 ? "it" : "them") + " in the CSV, then read it again."
+        : ". Fill in the fields below."), problems > 0);
       return true;
     }
 
@@ -301,43 +356,26 @@
         $("csv").focus();
         return;
       }
-      var head = data.head, checks = [], rowNotes = {};
       var id = $("id").value.trim(), name = $("name").value.trim();
-      var bytes = new Blob([$("csv").value]).size;
-      var dupes = head.filter(function (h, i) { return head.indexOf(h) !== i; });
-      var fields = [];
+      var fields = [], typeOf = {};
       root.querySelectorAll("[data-field]").forEach(function (row) {
-        fields.push({ id: row.getAttribute("data-field"), type: row.querySelector('[data-k="type"]').value, description: row.querySelector('[data-k="desc"]').value.trim() });
+        var fl = { id: row.getAttribute("data-field"), type: row.querySelector('[data-k="type"]').value, description: row.querySelector('[data-k="desc"]').value.trim() };
+        fields.push(fl);
+        typeOf[fl.id] = fl.type;
       });
       var labelField = root.querySelector('[data-k="label"]').value || null;
       var idField = root.querySelector('[data-k="idfield"]').value || null;
 
-      // A problem with one field: listed in the checks with a link, and shown on the field's row.
-      function fieldCheck(level, fieldName, textValue) {
-        var ids = rowIds[fieldName];
-        checks.push({ level: level, field: fieldName, rowId: ids && ids.row, text: textValue });
-        (rowNotes[fieldName] = rowNotes[fieldName] || []).push({ level: level, text: textValue.charAt(0).toUpperCase() + textValue.slice(1) });
-      }
-
-      if (!id) { checks.push({ level: "error", text: "Add a dataset id." }); }
-      else if (!/^[A-Za-z0-9][A-Za-z0-9-]*$/.test(id)) { checks.push({ level: "error", text: "Use only letters, numbers and hyphens in the dataset id. It becomes the file names." }); }
-      if (!name) { checks.push({ level: "error", text: "Add a dataset name." }); }
-      if (data.rows.length < 2) { checks.push({ level: "error", text: "A dataset needs at least 2 records." }); }
-      if (bytes >= 5 * 1024 * 1024) { checks.push({ level: "error", text: "The CSV is " + (bytes / 1048576).toFixed(1) + " MB. Datasets must be under 5 MB." }); }
-      if (dupes.length) { checks.push({ level: "error", text: "Two fields share a name: " + window.AilabCsv.uniq(dupes).join(", ") + ". Rename one in the CSV." }); }
-      if (head.some(function (h) { return h === ""; })) { checks.push({ level: "error", text: "A field has no name in the header." }); }
-      var ragged = data.rows.map(function (r, i) { return r.length !== head.length ? i + 1 : 0; }).filter(Boolean);
-      if (ragged.length) { checks.push({ level: "error", text: "These records have a different number of cells than the header: " + ragged.slice(0, 10).join(", ") + (ragged.length > 10 ? "…" : "") + ". Records count from 1, under the header." }); }
+      // The CSV's own checks, judged with the types and ID chosen in the form, then the form's.
+      var found = csvChecks(function (h) { return typeOf[h]; }, idField);
+      var checks = found.checks, rowNotes = found.rowNotes;
+      if (!id) { checks.push({ level: "error", field: "Dataset id", rowId: f.id, text: "is missing." }); }
+      else if (!/^[A-Za-z0-9][A-Za-z0-9-]*$/.test(id)) { checks.push({ level: "error", field: "Dataset id", rowId: f.id, text: "can use only letters, numbers and hyphens. It becomes the file names." }); }
+      if (!name) { checks.push({ level: "error", field: "Dataset name", rowId: f.name, text: "is missing." }); }
       if (labelField && labelField === idField) { checks.push({ level: "error", text: "The default label and the default ID can't be the same field." }); }
 
       var noQuestion = [], notAsked = [];
       fields.forEach(function (fl) {
-        var d = info[fl.id] || { blanks: 0, cats: 0, numeric: false };
-        if (d.blanks) { fieldCheck("error", fl.id, "has " + plural(d.blanks, "blank cell") + ". Fill every cell in the CSV."); }
-        if (fl.type === "numerical" && !d.numeric) { fieldCheck("error", fl.id, "is set to Numerical but has values that aren't numbers."); }
-        if (fl.type === "categorical" && d.cats > window.AilabCsv.MAX_OPTIONS && fl.id !== idField) {
-          fieldCheck("warn", fl.id, "has " + d.cats + " categories. Over 50, it can't be used to train.");
-        }
         if (!fl.description) { noQuestion.push(fl.id); (rowNotes[fl.id] = rowNotes[fl.id] || []).push({ level: "warn", text: "No question yet." }); }
         else if (!/\?$/.test(fl.description)) { notAsked.push(fl.id); (rowNotes[fl.id] = rowNotes[fl.id] || []).push({ level: "info", text: "Write this as a question." }); }
       });
@@ -351,20 +389,9 @@
       var blankCard = ["desc", "source", "uses", "misuses"].filter(function (k) { return !$(k).value.trim(); })
         .map(function (k) { return { desc: "Description", source: "Source", uses: "Potential uses", misuses: "Potential misuses" }[k]; });
       if (blankCard.length) { checks.push({ level: "warn", text: "About this data is missing: " + blankCard.join(", ") + ". Students read this." }); }
-      if (data.rows.length > 100) { checks.push({ level: "info", text: "The Dataset tab shows only the first 100 of " + data.rows.length + " records." }); }
 
-      // Show each field's own notes on its row.
-      Object.keys(rowIds).forEach(function (h) {
-        var list = (rowNotes[h] || []).sort(function (a, b) { return LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]; });
-        var ul = document.getElementById(rowIds[h].msg);
-        if (ul) {
-          ul.innerHTML = list.map(function (c) {
-            return '<li class="' + c.level + '"><span class="aist-visually-hidden">' + LEVEL_LABELS[c.level] + ": </span>" + esc(c.text) + "</li>";
-          }).join("");
-        }
-      });
-
-      checks.sort(function (a, b) { return LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]; });
+      showRowNotes(rowNotes);
+      checks.sort(byLevel);
       var errors = checks.filter(function (c) { return c.level === "error"; }).length;
       var others = checks.length - errors;
       var summary = errors
@@ -427,8 +454,9 @@
         read();
       });
     });
-    // Field links in the checks jump to the field's row. Handled here, before the theme's own link handling.
-    $("out").addEventListener("click", function (event) {
+    // Field links in the checks (under Read the CSV and in the results) jump to the field's row or box.
+    // Handled here, before the theme's own link handling.
+    root.addEventListener("click", function (event) {
       var jump = event.target.closest("[data-aist-jump]");
       if (!jump) { return; }
       event.preventDefault();
@@ -436,7 +464,7 @@
       var row = document.getElementById(jump.getAttribute("data-aist-jump"));
       if (!row) { return; }
       row.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "center" });
-      var control = row.querySelector("input, select");
+      var control = row.matches("input, select, textarea") ? row : row.querySelector("input, select");
       if (control) { control.focus({ preventScroll: true }); }
     });
     $("csv").addEventListener("input", syncReadButton);
