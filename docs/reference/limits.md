@@ -11,6 +11,8 @@ What AI Studio can't do yet, so you can plan around it.
 | <span class="status unverified">Not yet tested</span> | Expected from how AI Studio works, but not tried yet. Try it on your own test level first. |
 | <span class="status no">Not available</span> | Not in AI Studio yet. |
 
+A label next to a page's title covers the whole page. A section or line that differs has its own label.
+
 </details>
 
 | Limit | Status |

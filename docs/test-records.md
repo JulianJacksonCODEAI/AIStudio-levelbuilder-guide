@@ -1,8 +1,8 @@
-# Test records
+# Test records <span class="status tested">Tested</span>
 
 AI Studio holds some records back from training and grades the tree on them. These **test records** decide the accuracy, the ✔ and ✖ counts on each leaf, and how deep the tree grows.
 
-## How many <span class="status tested">Tested</span>
+## How many
 
 Set it with **Test on** under **Other Mode Configurations**:
 
@@ -31,9 +31,9 @@ AI Studio always keeps at least one record for training.
 Use the last rows when slides, a guide or a key show a specific tree or accuracy. Random test records can't match a key.
 
 !!! warning "Saved work keeps its test records"
-    A student who already trained keeps the test records they first got, even after you change **Test on**, and even when they train a new label or feature set. **Start over** or a fresh account picks again. <span class="status tested">Tested</span>
+    A student who already trained keeps the test records they first got, even after you change **Test on**, and even when they train a new label or feature set. **Start over** or a fresh account picks again.
 
-## Where students see them <span class="status tested">Tested</span>
+## Where students see them
 
 - The **Dataset** tab lists every record, test records included, up to the first 100. After training, each test record has a thin grey bar by its number.
 - The results (**Scorecard**) list only the test records.
