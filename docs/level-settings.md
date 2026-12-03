@@ -11,7 +11,7 @@ The rest are optional. The three are marked **Set this** in the tables below.
 
 ## Mode
 
-![The Mode section of the edit page: Dataset, Pretrain the model, Hide training and testing, Label, Features and ID column](images/levelbuilder/mode-section.png){ .screenshot loading=lazy }
+![The Mode section of the edit page: Dataset, Pretrain the model, Hide training and testing, Label, Features and ID column](images/levelbuilder/mode-section.png){ .screenshot loading=lazy width="635" height="565" }
 
 | Field | What it does |
 |---|---|
@@ -28,7 +28,7 @@ The rest are optional. The three are marked **Set this** in the tables below.
 
 ## Other Mode Configurations
 
-![Other Mode Configurations: Trainer set to Decision tree, Maximum tree depth, Required accuracy, Test on, and the four check boxes](images/levelbuilder/other-mode-configurations.png){ .screenshot loading=lazy }
+![Other Mode Configurations: Trainer set to Decision tree, Maximum tree depth, Required accuracy, Test on, and the four check boxes](images/levelbuilder/other-mode-configurations.png){ .screenshot loading=lazy width="624" height="586" }
 
 | Field | What it does |
 |---|---|
@@ -53,6 +53,8 @@ The edit page stops most mistakes before you save (see "What the edit page chang
 | Typed a **Required accuracy** over 100 | "Value must be less than or equal to 100." |
 | Set **Test on** to a number of rows that isn't a whole number of at least 1 | "Enter a whole number of at least 1." |
 | Set **Test on** to a percentage that isn't above 0 and below 100 | "Enter a number above 0 and below 100." |
+
+![The bottom of the edit page after a blocked save: a yellow box says "Couldn't create level: mode: cannot use the id column as the label or a feature." and the save bar says "There was an error - scroll to the bottom to see"](images/levelbuilder/save-error.png){ .screenshot loading=lazy width="790" height="266" }
 
 </details>
 
