@@ -20,6 +20,8 @@ What students see in an AI Studio decision tree level, with the screen's exact n
 
 ## Dataset tab <span class="status tested">Tested</span>
 
+![The Dataset tab: Instructions on the left, the records in a table, and the Train panel with Predict, Using and the last training result](../images/ai-studio/dataset-tab.png){ .screenshot loading=lazy }
+
 | Part | What it does |
 |---|---|
 | Header | The dataset name and record count, for example "Dataset • 20 rows". With a filter on, "10 of 20 rows". |
@@ -36,6 +38,8 @@ What students see in an AI Studio decision tree level, with the screen's exact n
 - A summary line, "Predict [label] based on [features]", and the **Train model** button.
 
 ## Testing tab <span class="status tested">Tested</span>
+
+![The Testing tab: a one-question tree with check and cross counts on each leaf, and Make a prediction showing AI predicts Yes with its path lit up](../images/ai-studio/testing-tab.png){ .screenshot loading=lazy }
 
 | Part | What it does |
 |---|---|
@@ -57,9 +61,6 @@ The camera button above the zoom buttons is **Save image**. It offers **Save to 
 
 **Save to Backpack** isn't offered when signed out. <span class="status unverified">Not yet tested</span>
 
-## Not in AI Studio yet <span class="status no">Not available</span>
+## Not in AI Studio yet
 
-- Editing, adding, deleting or relabeling records
-- Comparing two trees side by side
-- Saving a test case and running it again after retraining
-- Saving a trained model for App Lab
+What students can't do yet, such as edit records or compare two trees side by side, is on [Limits](limits.md).

@@ -16,7 +16,13 @@ What the curriculum team ran into while building AI Studio levels and datasets, 
 ## Checking your changes
 
 **You changed a level, but it still shows the old tree.** <span class="status tested">Tested</span>
-AI Studio saves each student's work on each level, you included, and reopens it. Open the level with a student account that has never opened it, or click **Start over**. See [Test your level](test-your-level.md).
+AI Studio saves each student's work on each level, you included, and reopens it. To see your change, do one of these:
+
+- Open the level with a student account that has never opened it.
+- Click **Start over** (not offered on pretrained levels).
+- Train a label and feature set you haven't trained on that level before.
+
+See [Test your level](test-your-level.md).
 
 **You changed Test on, but a student's test records didn't change.** <span class="status tested">Tested</span>
 A student's saved work keeps the test records it first used, even when they train a new label or feature set. **Start over** or a fresh account picks new ones. See [Test records](test-records.md).
