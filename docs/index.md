@@ -10,7 +10,13 @@ Everything here is something you can see or click in Level Builder or AI Studio.
 - New to AI Studio levels? Read **[Make a level](make-a-level.md)**, then **[Level settings](level-settings.md)**.
 - Planning a dataset? Read **[Datasets](datasets.md)** and **[Why your tree looks the way it does](reference/why-your-tree.md)**, then upload the CSV on a test level to see its tree.
 - Writing a dataset's JSON? The **[Dataset JSON maker](tools/dataset-json-maker.md)** builds it from your CSV, in your browser.
-- Level shows an old tree after you changed it? See **[Test your level](test-your-level.md)**.
+
+## Something went wrong?
+
+- The save bar says "There was an error - scroll to the bottom to see": **[When a save is blocked](level-settings.md#when-a-save-is-blocked)**.
+- The level still shows the old tree after you changed it: **[Test your level](test-your-level.md)**.
+- The tree has one question when you expected more: **[The test records pick the depth](reference/why-your-tree.md#4-the-test-records-pick-the-depth)**.
+- AI Studio says rows were removed when the CSV loaded: **[Fill every cell](datasets.md#the-csv)**.
 
 <details class="info" markdown>
 <summary>How to read the status labels</summary>

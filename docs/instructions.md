@@ -1,13 +1,13 @@
-# Instructions
+# Instructions <span class="status tested">Tested</span>
 
-An AI Studio level has two instruction boxes, in the **Dynamic Instructions** section of the edit page. The Instructions panel switches between them when the student switches tab. <span class="status tested">Tested</span>
+An AI Studio level has two instruction boxes, in the **Dynamic Instructions** section of the edit page. The Instructions panel switches between them when the student switches tab.
 
 | Box | Shows on | If you leave it blank, students see |
 |---|---|---|
 | **Dataset screen** | the **Dataset** tab | "Choose one column to predict, and one or more columns to help make the prediction." |
 | **Testing screen** | the **Testing** tab | "Review the results." |
 
-The lesson plan's long instructions are written for you from these two boxes, labeled with the screen each one appears on. You don't fill in long instructions for an AI Studio level.
+The lesson plan's long instructions are written for you from these two boxes, labeled with the screen each one appears on. You don't fill in long instructions for an AI Studio level. <span class="status unverified">Not yet tested</span>
 
 ## Writing them
 

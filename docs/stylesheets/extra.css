@@ -250,7 +250,8 @@
   max-width: 42em;
 }
 .md-typeset p,
-.md-typeset li {
+.md-typeset li,
+.md-typeset figcaption {
   text-wrap: pretty;
 }
 .md-typeset h1,

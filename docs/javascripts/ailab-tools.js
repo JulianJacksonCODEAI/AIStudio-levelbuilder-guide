@@ -115,7 +115,7 @@
 
   function initJson(root) {
     var f = {};
-    ["csv", "csvHint", "file", "read", "readMsg", "readChecks", "fields", "id", "name", "image", "desc", "source", "updated", "by",
+    ["csv", "csvHint", "file", "read", "readMsg", "readChecks", "rest", "restHint", "fields", "id", "name", "image", "desc", "source", "updated", "by",
       "uses", "misuses", "go", "out", "live"].forEach(function (k) { f[k] = nextId("dj-" + k); });
 
     function text(k, label, hint, area) {
@@ -137,6 +137,9 @@
       '<p class="aist-status" id="' + f.readMsg + '" role="status"></p>' +
       '<div id="' + f.readChecks + '"></div>' +
       "</fieldset>" +
+      '<p class="aist-hint" id="' + f.restHint + '">The boxes for the dataset, its fields and About this data appear once the CSV is read.</p>' +
+      // The rest of the form waits for a CSV, so nothing is typed before the fields are known.
+      '<div id="' + f.rest + '" hidden>' +
       "<fieldset><legend>Dataset</legend>" +
       '<div class="aist-row">' +
       text("id", "Dataset id", "The file name without .csv, for example zoo-animals. Letters, numbers and hyphens only.") +
@@ -154,7 +157,7 @@
       text("uses", "Potential uses", "What students could predict with it.", true) +
       text("misuses", "Potential misuses", "What it shouldn't be used for, and why.", true) +
       "</fieldset>" +
-      '<button type="button" class="aist-btn" id="' + f.go + '">Make the JSON</button></form>' +
+      '<button type="button" class="aist-btn" id="' + f.go + '">Make the JSON</button></div></form>' +
       '<p class="aist-visually-hidden" id="' + f.live + '" role="status"></p>' +
       '<div class="aist-out" id="' + f.out + '"></div>';
 
@@ -337,6 +340,8 @@
         "</div>" + rows.join("") + "</fieldset>";
       markOldFields(false);
       syncReadButton();
+      $("rest").hidden = false;
+      $("restHint").hidden = true;
       // Show the CSV's own problems now, before anyone fills in the form.
       var found = csvChecks(function (h) { return typeNow[h]; }, idPick || null);
       showRowNotes(found.rowNotes);
@@ -397,10 +402,14 @@
       var summary = errors
         ? plural(errors, "problem") + " to fix" + (others ? ", " + plural(others, "suggestion") : "") + "."
         : "Ready to send" + (others ? ", with " + plural(others, "suggestion") : "") + ".";
+      // An empty About this data doesn't block the files, but it shouldn't look finished either.
+      var aboutEmpty = !errors && ["desc", "source", "updated", "by", "uses", "misuses"].every(function (k) { return !$(k).value.trim(); });
+      var note = errors ? " The files appear when nothing blocks them."
+        : aboutEmpty ? " About this data is empty, so students will see no description of this dataset. Fill it in before you send the files."
+        : others ? " Suggestions don't block the files, but fixing them makes the dataset better for students." : "";
 
       var html = '<h2 class="aist-h" tabindex="-1">Checks</h2>' +
-        '<p class="aist-banner ' + (errors ? "error" : "ok") + '"><strong>' + esc(summary) + "</strong>" +
-        (errors ? " The files appear when nothing blocks them." : others ? " Suggestions don't block the files, but fixing them makes the dataset better for students." : "") + "</p>" +
+        '<p class="aist-banner ' + (errors ? "error" : aboutEmpty ? "warn" : "ok") + '"><strong>' + esc(summary) + "</strong>" + note + "</p>" +
         checkList(checks);
       if (errors) {
         html += "<p>Fix the problems above, then click <strong>Make the JSON</strong> again.</p>";
@@ -439,7 +448,7 @@
       }
       var out = $("out");
       out.innerHTML = html;
-      announce(summary);
+      announce(summary + (aboutEmpty ? " About this data is empty." : ""));
       var h = out.querySelector("h2");
       h.focus({ preventScroll: true });
       h.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });

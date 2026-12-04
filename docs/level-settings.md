@@ -1,6 +1,6 @@
-# Level settings
+# Level settings <span class="status tested">Tested</span>
 
-Everything below is in the **Mode** section of the level's edit page. Field names were checked in Level Builder on 2026-12-01 <span class="status tested">Tested</span>.
+Everything below is in the **Mode** section of the level's edit page. Field names and the edit page's own descriptions were checked in Level Builder on 2026-12-01.
 
 !!! tip "Most levels need only three settings"
     1. **Dataset**: the dataset students start with.
@@ -17,11 +17,11 @@ The rest are optional. The three are marked **Set this** in the tables below.
 |---|---|
 | **Dataset** | **Set this.** The dataset students start with. **None: students choose one or upload a CSV** is for your own testing only; Level Builder warns that it isn't ready for real levels. |
 | **Pretrain the model** | Students start with a tree already trained on the label and features below. They can't change those fields, train again or start over. It tests on the last rows and can't require an accuracy. |
-| **Hide training and testing so students only explore the dataset** | Students only see the records. No tree. |
+| **Hide training and testing so students only explore the dataset** | Students only see the records. No tree. <span class="status unverified">Not yet tested</span> |
 | **Label** | The field students start with under **Predict**. |
-| **Lock the label so students cannot change it** | Students can't pick a different label. |
+| **Lock the label so students cannot change it** | Students can't pick a different label. <span class="status unverified">Not yet tested</span> |
 | **Features** | The fields students start with under **Using**. |
-| **Lock the features so students cannot change them** | Students can't change the features. |
+| **Lock the features so students cannot change them** | Students can't change the features. <span class="status unverified">Not yet tested</span> |
 | **ID column** | The field that names each record in the table and cards. **None: number the rows** numbers them instead. It can't be the label or a feature. |
 
 **Label**, **Features** and **ID column** need a dataset first. A returning student keeps their own label and features unless you lock them.
@@ -34,7 +34,7 @@ The rest are optional. The three are marked **Set this** in the tables below.
 |---|---|
 | **Trainer** | **Set this.** Choose **Decision tree**. A new level starts on **k-nearest neighbors**, which makes no tree. |
 | **Maximum tree depth** | Leave blank and AI Studio picks the most accurate depth. A set depth can add a question whose two answers give the same label, so check the tree. |
-| **Required accuracy (%)** | Students can't continue until their tree reaches this accuracy. Leave blank for no requirement. |
+| **Required accuracy (%)** | Students can't continue until their tree reaches this accuracy. Leave blank for no requirement. <span class="status unverified">Not yet tested</span> |
 | **Test on** | **A percentage of the rows** or **A number of rows**, with the amount in **Number of rows to test on**. Blank means 10 percent. One record always stays for training. See [Test records](test-records.md). |
 | **Hide the save model step** | Has no effect in AI Studio yet. <span class="status unverified">Not yet tested</span> |
 | **Show the dataset as cards instead of a table by default** | Opens the records as cards. Leave it off for sort and filter tasks. |
@@ -42,7 +42,7 @@ The rest are optional. The three are marked **Set this** in the tables below.
 | **Reserve the last rows for testing instead of random rows** | **Set this** when slides, a guide or a key show a tree or accuracy. Tests on the last records in the file, so every student gets the same tree and accuracy. |
 
 <details class="info" id="when-a-save-is-blocked" markdown>
-<summary>When a save is blocked <span class="status tested">Tested</span></summary>
+<summary>When a save is blocked</summary>
 
 The edit page stops most mistakes before you save (see "What the edit page changes for you" below). These are the ones you can still make:
 
@@ -54,12 +54,14 @@ The edit page stops most mistakes before you save (see "What the edit page chang
 | Set **Test on** to a number of rows that isn't a whole number of at least 1 | "Enter a whole number of at least 1." |
 | Set **Test on** to a percentage that isn't above 0 and below 100 | "Enter a number above 0 and below 100." |
 
+Another message? Copy the exact text from the bottom of the edit page and ask the Student Learning team.
+
 [![The bottom of the edit page after a blocked save: a yellow box says "Couldn't create level: mode: cannot use the id column as the label or a feature." and the save bar says "There was an error - scroll to the bottom to see"](images/levelbuilder/save-error.png){ .screenshot loading=lazy width="790" height="266" }](images/levelbuilder/save-error.png)
 
 </details>
 
 <details class="info" markdown>
-<summary>What the edit page changes for you <span class="status tested">Tested</span></summary>
+<summary>What the edit page changes for you</summary>
 
 - With **Dataset** set to **None**, **Label**, **Features**, **ID column**, **Pretrain the model** and the locks are greyed out.
 - Ticking **Pretrain the model** ticks both locks and **Reserve the last rows for testing**, fills in **Label** with the dataset's default, clears and greys out **Required accuracy**, and greys out **Hide training and testing**. Unticking it puts back what you had.

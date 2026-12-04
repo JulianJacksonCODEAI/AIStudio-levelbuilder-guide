@@ -261,6 +261,8 @@
 }
 .md-typeset .aist-banner.ok { background: #DCF2E6; color: #13573A; }
 .md-typeset .aist-banner.error { background: #F5DADA; color: #7A1818; }
+.md-typeset .aist-banner.warn { background: #FCE8D6; color: #7A3606; }
+[data-md-color-scheme="slate"] .md-typeset .aist-banner.warn { background: #4A2A0E; color: #FCE8D6; }
 [data-md-color-scheme="slate"] .md-typeset .aist-banner.ok { background: #13392A; color: #DCF2E6; }
 [data-md-color-scheme="slate"] .md-typeset .aist-banner.error { background: #4A1414; color: #F5DADA; }
 
