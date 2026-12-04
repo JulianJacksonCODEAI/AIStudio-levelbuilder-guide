@@ -6,7 +6,7 @@
 
     [![The EXPERIMENTAL Lab 2 section of the edit page, with Enable Lab 2 ticked](images/levelbuilder/enable-lab2.png){ .screenshot width="635" height="152" }](images/levelbuilder/enable-lab2.png)
 
-4. In **Mode**, choose the **Dataset**, then set **Trainer** to **Decision tree** under **Other Mode Configurations**. A new level starts on **k-nearest neighbors**. See [Level settings](level-settings.md) for every field.
+4. In **Mode**, choose the **Dataset**, then set **Trainer** to **Decision tree** under **Other Mode Configurations**. A new level starts on **k-nearest neighbors**, a different way to predict that makes no tree. See [Level settings](level-settings.md) for every field.
 5. In **Dynamic Instructions**, fill in the **Dataset screen** and **Testing screen** boxes. See [Instructions](instructions.md).
 6. Click **Save and publish your completed work**. If the save bar says "There was an error - scroll to the bottom to see", the reason is at the bottom of the page. [When a save is blocked](level-settings.md#when-a-save-is-blocked) lists each one.
 7. Open the level with a fresh student account and check it. See [Test your level](test-your-level.md).
