@@ -115,7 +115,7 @@
 
   function initJson(root) {
     var f = {};
-    ["csv", "csvHint", "file", "read", "readMsg", "readChecks", "rest", "restHint", "fields", "id", "name", "image", "desc", "source", "updated", "by",
+    ["csv", "csvHint", "file", "read", "clear", "readMsg", "readChecks", "rest", "restHint", "fields", "id", "name", "image", "desc", "source", "updated", "by",
       "uses", "misuses", "go", "out", "live"].forEach(function (k) { f[k] = nextId("dj-" + k); });
 
     function text(k, label, hint, area) {
@@ -134,6 +134,7 @@
       '<div class="aist-field"><label for="' + f.file + '">Or open a CSV file</label>' +
       '<input type="file" id="' + f.file + '" accept=".csv,text/csv"></div>' +
       '<button type="button" class="aist-btn" id="' + f.read + '">Read the CSV</button>' +
+      '<button type="button" class="aist-btn secondary" id="' + f.clear + '">Clear everything</button>' +
       '<p class="aist-status" id="' + f.readMsg + '" role="status"></p>' +
       '<div id="' + f.readChecks + '"></div>' +
       "</fieldset>" +
@@ -163,6 +164,8 @@
 
     var $ = function (k) { return root.querySelector("#" + (f[k] || k)); };
     var data = null, info = {}, rowIds = {}, readText = null;
+    // Field choices from a saved draft, applied by the next read().
+    var pendingChoices = null;
 
     function announce(msg) {
       var live = $("live");
@@ -277,7 +280,8 @@
         markOldFields(true);
         return false;
       }
-      var kept = captureChoices();
+      var kept = pendingChoices || captureChoices();
+      pendingChoices = null;
       data = next;
       readText = value;
       info = {};
@@ -350,6 +354,7 @@
       readMessage("Read " + plural(n, "record") + " and " + plural(head.length, "field") + (problems
         ? ". The CSV has " + plural(problems, "problem") + " to fix. Fix " + (problems === 1 ? "it" : "them") + " in the CSV, then read it again."
         : ". Fill in the fields below."), problems > 0);
+      saveDraft();
       return true;
     }
 
@@ -476,9 +481,87 @@
       var control = row.matches("input, select, textarea") ? row : row.querySelector("input, select");
       if (control) { control.focus({ preventScroll: true }); }
     });
+    /* Entries stay in this browser (localStorage) until Clear everything, so a reload or a
+       closed tab doesn't lose them. Storage can be blocked; the form works the same without it. */
+    var DRAFT_KEY = "aist-json-maker-draft-v1";
+    var TEXT_KEYS = ["csv", "id", "name", "desc", "source", "updated", "by", "uses", "misuses"];
+    var saveTimer = null, undoSnap = null;
+    function snapshot() {
+      var s = { choices: captureChoices(), image: $("image").checked };
+      TEXT_KEYS.forEach(function (k) { s[k] = $(k).value; });
+      return s;
+    }
+    function isBlank(s) {
+      return !s.image && TEXT_KEYS.every(function (k) { return !String(s[k] || "").trim(); });
+    }
+    function saveDraft() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(function () {
+        var s = snapshot();
+        try {
+          if (isBlank(s)) { localStorage.removeItem(DRAFT_KEY); return; }
+          try { localStorage.setItem(DRAFT_KEY, JSON.stringify(s)); }
+          catch (tooBig) { s.csv = ""; localStorage.setItem(DRAFT_KEY, JSON.stringify(s)); }
+        } catch (blocked) { /* no storage: nothing to keep */ }
+      }, 300);
+    }
+    // Puts saved entries back; a saved CSV is read again so its fields and choices return too.
+    function restore(s) {
+      TEXT_KEYS.forEach(function (k) { $(k).value = s[k] || ""; });
+      $("image").checked = !!s.image;
+      if (String(s.csv || "").trim()) {
+        pendingChoices = s.choices || null;
+        return read();
+      }
+      syncReadButton();
+      return false;
+    }
+    function clearAll() {
+      var s = snapshot();
+      if (isBlank(s)) { $("csv").focus(); return; }
+      undoSnap = s;
+      TEXT_KEYS.forEach(function (k) { $(k).value = ""; });
+      $("image").checked = false;
+      $("file").value = "";
+      data = null; info = {}; rowIds = {}; readText = null;
+      $("fields").innerHTML = "";
+      $("out").innerHTML = "";
+      $("rest").hidden = true;
+      $("restHint").hidden = false;
+      syncReadButton();
+      try { localStorage.removeItem(DRAFT_KEY); } catch (blocked) { /* nothing stored */ }
+      readMessage("Cleared everything.", false);
+      $("readChecks").innerHTML = '<button type="button" class="aist-btn secondary" data-aist-undo>Undo</button>';
+    }
+    root.addEventListener("click", function (event) {
+      if (!event.target.closest("[data-aist-undo]") || !undoSnap) { return; }
+      var s = undoSnap;
+      undoSnap = null;
+      $("readChecks").innerHTML = "";
+      if (!restore(s)) { readMessage("Your entries are back.", false); }
+      saveDraft();
+    });
+    // Typing after a clear means the clear was meant: the Undo button goes away.
+    root.addEventListener("input", function () {
+      if (undoSnap) { undoSnap = null; $("readChecks").innerHTML = ""; readMessage("", false); }
+      saveDraft();
+    });
+    root.addEventListener("change", saveDraft);
+
     $("csv").addEventListener("input", syncReadButton);
     $("read").addEventListener("click", read);
+    $("clear").addEventListener("click", clearAll);
     $("go").addEventListener("click", make);
+
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch (blocked) { saved = null; }
+    if (saved && !isBlank(saved)) {
+      if (restore(saved)) {
+        readMessage("Your last entries are back. " + $("readMsg").textContent, $("readMsg").classList.contains("aist-field-error"));
+      } else {
+        readMessage("Your last entries are back. Read the CSV to see the rest of the form.", false);
+      }
+    }
     // Enter in a text box doesn't make the files halfway through the form.
     root.querySelector("form").addEventListener("submit", function (event) { event.preventDefault(); });
   }
