@@ -2,19 +2,6 @@
 
 What students see in an AI Studio decision tree level, with the screen's exact names. Use these names in bold in instructions and slides. AI Studio follows the student's light or dark theme.
 
-<details class="info" markdown>
-<summary>How to read the status labels</summary>
-
-| Label | Meaning |
-|---|---|
-| <span class="status tested">Tested</span> | Tried in Level Builder or as a student, and it did what the page says. |
-| <span class="status unverified">Not yet tested</span> | Expected from how AI Studio works, but not tried yet. Try it on your own test level first. |
-| <span class="status no">Not available</span> | Not in AI Studio yet. |
-
-A label next to a page's title covers the whole page. A section or line that differs has its own label.
-
-</details>
-
 ## Layout
 
 - The **Instructions** panel on the left, with the instructions for the current tab, and a **Backpack** tab beside it.
@@ -61,7 +48,7 @@ A label next to a page's title covers the whole page. A section or line that dif
 
 The camera button above the zoom buttons is **Save image**. It offers **Save to device** and **Save to Backpack**. The **Backpack** tab on the left lists saved files, so students can use the picture in other labs.
 
-**Save to Backpack** isn't offered when signed out. <span class="status unverified">Not yet tested</span>
+Signed out, the camera button offers only **Save to device**. The **Backpack** tab is still on the left.
 
 ## Not in AI Studio yet
 

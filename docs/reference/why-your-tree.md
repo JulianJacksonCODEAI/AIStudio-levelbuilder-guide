@@ -57,13 +57,13 @@ The same records in two orders, from the team's test on 2026-12-01. Each leaf sh
 </figure>
 </div>
 
-## 2. Each question is the best split, with one catch <span class="status unverified">Not yet tested</span> { #2-each-question-is-the-best-split-with-one-catch }
+## 2. Each question is the best split, with one catch
 
-At each question, AI Studio picks the feature that best separates the labels. If two tie, the one listed first under **Using** wins.
+At each question, AI Studio picks the feature that best separates the labels. If two tie, the one listed first under **Using** wins. **Using** lists features in the order of the file's columns, not the order you tick them.
 
-The catch: a Yes/No feature can be skipped even when it's the best split. It happens when the records just before and just after the change from one category to the other (in file order) have the same label. If a feature you expected never shows up, try reordering records or changing a neighboring record's label.
+The catch: a Yes/No feature can be skipped even when it's the best split. It happens when every record with the feature's second category (the one that shows up later in the file) has the same label as the last record with its first category. If a feature you expected never shows up, check those records. If they have more than one label, the feature is asked as usual.
 
-## 3. When the tree stops <span class="status unverified">Not yet tested</span> { #3-when-the-tree-stops }
+## 3. When the tree stops
 
 A group of records becomes a leaf when:
 
@@ -78,11 +78,10 @@ A leaf predicts the most common label among its training records. A tie goes to 
 With **Maximum tree depth** blank, AI Studio builds trees 1, 2, 3, 5 and 8 questions deep and keeps the one that gets the most test records right. A tie keeps the shallower tree. So:
 
 - If every depth gets the same score, students see a one-question tree, even when the training records support a second question. Add test records that only the deeper tree gets right.
-- With no test records, AI Studio builds only the one-question tree. <span class="status unverified">Not yet tested</span>
 
 With **Maximum tree depth** set, AI Studio builds only that depth. A forced depth can add a question whose two answers give the same label, so check the tree before you set it.
 
-## 5. How a prediction is graded <span class="status unverified">Not yet tested</span> { #5-how-a-prediction-is-graded }
+## 5. How a prediction is graded
 
 - A category prediction is right when it matches the label exactly.
-- A number prediction is right when it's within 5 percent of the label's range.
+- A number prediction is right when it's within 5 percent of the label's range. Exactly 5 percent off still counts.
