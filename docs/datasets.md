@@ -7,7 +7,7 @@ A dataset is a CSV of records plus a JSON file that describes it. Levels can onl
 - One header line, then one record per line. No formulas, no blank lines.
 - Fill every cell. A record with an empty cell is dropped when the CSV loads.
 - The **Dataset** tab shows the first 100 records. Larger files still train.
-- A categorical field with more than 50 categories can't be used to train. <span class="status unverified">Not yet tested</span>
+- A categorical field with more than 50 categories can't be used to train. It isn't offered under **Using** or **Predict**. A field with exactly 50 is.
 - Put test records last if the level will reserve the last rows for testing. See [Test records](test-records.md).
 - Name fields in plain words, with units in the name ("Price ($)"). Students see the names exactly as written.
 
@@ -19,7 +19,7 @@ The [Dataset JSON maker](tools/dataset-json-maker.md) builds it from your CSV. I
 - **Each field:** its exact header name, whether it's categorical or numerical, and a description written as a question ("Does the animal have hair?").
 - **A default label and a default ID field**, both optional.
 
-A number field like "Number of Legs" can be categorical or numerical. Categorical splits by category; numerical splits at a number. A numerical label makes the tree predict numbers, which counts a prediction as right when it's within 5 percent of the label's range. <span class="status unverified">Not yet tested</span> Use a categorical label for most lessons.
+A number field like "Number of Legs" can be categorical or numerical. Categorical splits by category; numerical splits at a number. A numerical label makes the tree predict numbers, which counts a prediction as right when it's within 5 percent of the label's range (exactly 5 percent off still counts). Use a categorical label for most lessons.
 
 ## Testing a CSV before it's in AI Studio
 

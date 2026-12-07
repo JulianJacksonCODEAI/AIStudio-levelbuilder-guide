@@ -21,7 +21,7 @@ A label next to a page's title covers the whole page. A section or line that dif
 - The **Dataset** tab shows the first 100 records, so test records at the end of a bigger file don't show there.
 - No side-by-side tree comparison. **All results** lists each tree's accuracy.
 - A test case can't be saved and run again after retraining.
-- Trained models can't be saved for App Lab, so **Hide the save model step** does nothing. <span class="status unverified">Not yet tested</span>
+- Trained models can't be saved for App Lab, so **Hide the save model step** does nothing.
 - Records with an empty cell are dropped when the CSV loads. Fill every cell.
 - On a level where students choose the dataset, saved work doesn't remember the dataset, so a returning student starts from the dataset list.
 - **Upload CSV** is for development only.

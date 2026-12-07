@@ -30,6 +30,6 @@ On a level whose **Dataset** is **None**, saved work doesn't remember the datase
 1. Open the level with a fresh student account.
 2. Check the starting tab and view (table or cards) match the slides.
 3. Train every option a student can pick, and check each tree.
-4. With **Required accuracy**, check that **Continue** unlocks only at that accuracy.
+4. With **Required accuracy**, check that **Continue** unlocks only at that accuracy. Reload the page first: after **Start over** the button can stay on until you do.
 5. Use **Make a prediction** for each test case the lesson uses, and check the path.
 6. Look for placeholder text in both instruction boxes.
